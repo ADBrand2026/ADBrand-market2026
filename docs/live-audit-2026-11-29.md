@@ -204,3 +204,10 @@ The Consumer Protection (E-Commerce) (Amendment) Rules, 2026 are notified and co
 - Applied migrations to `seller_get_return_operations` so customer returns and RTO rows are restricted to external-courier Non-Food seller orders, and to `seller_create_support_ticket` so any linked order must be that seller's external-courier order.
 - Read-back check confirms these seller RPCs are SECURITY DEFINER with fixed empty search_path, anon cannot execute them, and authenticated execution is retained. Non-Food seller guards are present on all relevant seller workspace/product/variant/shop/payout/returns/support functions.
 - No live seller JWT or live shipment/return/payout records are available for end-to-end action tests; no settlement or transfer was initiated.
+
+
+## Final seller workflow hardening addendum — 2026-11-29
+- Further migrations applied successfully: `seller_update_catalog_variant` now requires Non-Food seller and only edits that seller's non-food product; `seller_set_shop_open` is restricted to active Non-Food sellers; `seller_get_payout_overview` only calculates illustrative delivered totals/courier charges for external-courier Non-Food orders.
+- `seller_get_return_operations` now returns only external-courier, non-food order returns and external-courier RTO records. `seller_create_support_ticket` only permits linking the seller's external-courier order.
+- Read-back privilege checks: anon EXECUTE=false and authenticated EXECUTE=true for seller workspace, product/variant updates, shop toggle, payout estimate, return operations and support ticket creation. All remain SECURITY DEFINER with fixed empty search_path.
+- This is defense-in-depth on top of the client-side Seller workspace filter. It does not constitute a live customer/seller test because there are currently no verified sellers or orders.
