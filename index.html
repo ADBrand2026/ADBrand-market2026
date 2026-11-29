@@ -786,7 +786,7 @@ body{background:#f7f7fb}
       <div class="field"><label for="adLiveDeliveryPincode">6-digit PIN Code</label><input id="adLiveDeliveryPincode" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder="जैसे 226001"><small id="adLiveZonePincodeStatus" class="small muted">PIN डालकर उपलब्ध postal District/State अपने-आप भरवाएँ; confirm करें।</small></div>
       <div class="field"><label for="adLiveZoneApply">आपके इलाके के sellers</label><button id="adLiveUseCheckoutZone" type="button" class="btn outline" onclick="adLiveUseCheckoutZone()">Checkout address इस्तेमाल करें</button><button id="adLiveZoneApply" type="button" class="btn outline" onclick="adLiveLoadCatalog()">मेरे इलाके के सामान दिखाएँ</button></div>
     </div>
-    <p class="small muted">पहले अपना City, State और 6-digit PIN Code भरें। AD Brand Market दूसरे शहर के sellers नहीं दिखाएगा। Food, चाय और snacks केवल उन्हीं local Food Sellers से दिखेंगे जिनकी active delivery PIN zone में आपका PIN शामिल है। कपड़े और बाकी सामान आपके local city/state के verified sellers से दिखेंगे।</p>
+    <p class="small muted">अपना City, State और 6-digit PIN Code भरें। AD Brand Market आपके इलाके के verified non-food sellers दिखाएगा; दूसरे शहरों के sellers को local results में नहीं मिलाया जाएगा।</p>
     <div id="adFoodCategoryBar" class="ad-food-category-bar" hidden aria-label="Food categories">
       <button type="button" class="ad-food-category active" data-food-category="" onclick="adCustomerSetFoodCategory('')">🍽️ सभी Food</button>
       <button type="button" class="ad-food-category" data-food-category="food" onclick="adCustomerSetFoodCategory('food')">🍛 Other Food</button>
@@ -815,7 +815,7 @@ body{background:#f7f7fb}
           <div class="field"><label for="adCheckoutCity">शहर</label><input id="adCheckoutCity" maxlength="80"></div>
           <div class="field"><label for="adCheckoutState">राज्य</label><input id="adCheckoutState" maxlength="80"></div>
           <div class="field"><label for="adCheckoutPincode">PIN Code</label><input id="adCheckoutPincode" inputmode="numeric" maxlength="6" autocomplete="postal-code"><small id="adCheckoutPincodeStatus" class="small muted">PIN डालने पर उपलब्ध postal record से District/State भरने की कोशिश होगी; confirm करें।</small></div>
-          <div class="field"><label>Map pin (optional)</label><button class="btn outline" type="button" onclick="adLiveUseCustomerLocation()">📍 Use current location</button><small id="adCheckoutLocationStatus" class="muted">Optional map pin helps the rider find your gate. Full house, area and landmark address is still required.</small><input id="adCheckoutLatitude" type="hidden"><input id="adCheckoutLongitude" type="hidden"></div>
+          <div class="field"><label>Map pin (optional)</label><button class="btn outline" type="button" onclick="adLiveUseCustomerLocation()">📍 Use current location</button><small id="adCheckoutLocationStatus" class="muted">Optional map pin helps the courier find your gate. Full house, area and landmark address is still required.</small><input id="adCheckoutLatitude" type="hidden"><input id="adCheckoutLongitude" type="hidden"></div>
           <div class="field"><label for="adCheckoutAddressLabel">Address label</label><select id="adCheckoutAddressLabel"><option value="Home">🏠 Home / घर</option><option value="Work">🏢 Work / काम</option><option value="Other">📍 Other / दूसरा</option></select></div>
           <div class="field"><label for="adCheckoutPayment">भुगतान विकल्प</label><select id="adCheckoutPayment"><option value="cod">Cash on Delivery (COD)</option><option value="upi_qr" disabled>UPI QR — QR setup pending</option></select><div id="adUpiPaymentHelp" class="small muted">UPI QR विकल्प QR और UPI ID configure होने के बाद खुलेगा। बैंक में पुष्टि होने तक भुगतान Pending रहेगा।</div></div>
           <div class="notice" id="adCourierHomeDeliveryNote">🚚 AD Brand Market में सभी parcels external courier से घर पहुँचेंगे। Self Pickup और अपना Delivery Boy नहीं होगा। Shiprocket/NimbusPost की live booking, customer-approved courier charge और tracking पूरी तरह test होने तक checkout अस्थायी रूप से बंद है।</div>
@@ -843,10 +843,10 @@ body{background:#f7f7fb}
     </div>
     <div id="adCustomerSupport" class="section card">
       <h3>🆘 Customer Support / Complaint</h3>
-      <p class="small muted">Order, rider, payment, product या return/refund की समस्या यहाँ दर्ज करें। Ticket Admin queue में जाएगा; पैसे transfer या courier booking इस form से नहीं होती।</p>
+      <p class="small muted">Order, courier, payment, product या return/refund की समस्या यहाँ दर्ज करें। Ticket Admin queue में जाएगा; पैसे transfer या courier booking इस form से नहीं होती।</p>
       <div class="form-grid">
         <div class="field"><label for="adSupportSubject">समस्या का विषय</label><input id="adSupportSubject" maxlength="180" placeholder="जैसे Pizza देर से आया"></div>
-        <div class="field"><label for="adSupportCategory">Category</label><select id="adSupportCategory"><option value="order">Order</option><option value="delivery">Delivery / Rider</option><option value="payment">Payment</option><option value="product">Product</option><option value="return_refund">Return / Refund</option><option value="seller">Seller</option><option value="other">Other</option></select></div>
+        <div class="field"><label for="adSupportCategory">Category</label><select id="adSupportCategory"><option value="order">Order</option><option value="delivery">Delivery / Courier</option><option value="payment">Payment</option><option value="product">Product</option><option value="return_refund">Return / Refund</option><option value="seller">Seller</option><option value="other">Other</option></select></div>
         <div class="field"><label for="adSupportOrderCode">Order code (optional)</label><input id="adSupportOrderCode" maxlength="40" placeholder="AD-..."></div>
         <div class="field"><label for="adSupportDescription">पूरी समस्या</label><textarea id="adSupportDescription" maxlength="3000" placeholder="क्या हुआ, कब हुआ, और क्या मदद चाहिए?"></textarea></div>
       </div>
@@ -1138,15 +1138,15 @@ body{background:#f7f7fb}
 <div class="modal" id="accountModal" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
   <div class="modal-card">
     <div class="modal-header"><h2 id="accountModalTitle">Secure Account Login</h2><button class="close-btn" onclick="closeModal('accountModal')" aria-label="Close">×</button></div>
-    <div class="notice">सभी account केवल मोबाइल OTP से Register/Login होंगे। Seller और Delivery का काम Admin approval के बाद ही खुलेगा।</div>
+    <div class="notice">Customer और Seller account मोबाइल OTP से Register/Login होंगे। Seller को सामान बेचने से पहले Admin approval मिलेगा।</div>
     <div id="accountRolePicker" class="field" hidden><label for="accountRole">Internal account intent</label><select id="accountRole"><option value="customer">Customer</option><option value="seller">Seller (approval required)</option><option value="delivery">Delivery Partner (approval required)</option></select></div>
      <div id="accountIntentLabel" class="notice">Customer Login / Registration</div>
      <div id="accountFullNameField" class="field" hidden><label for="accountFullName">Full name / पूरा नाम</label><input id="accountFullName" autocomplete="name" maxlength="120" placeholder="अपना पूरा नाम"></div>
 
 
     <div id="roleApplicationFields" style="display:none;margin-top:14px;padding:14px;border:1px solid var(--border);border-radius:12px">
-      <h3 id="roleApplicationTitle">Seller / Delivery आवेदन</h3>
-      <p class="small muted">पहले Customer के रूप में login करें। आवेदन Admin approval तक pending रहेगा; इससे अपने-आप Seller/Delivery अधिकार नहीं मिलेंगे।</p>
+      <h3 id="roleApplicationTitle">Non-Food Seller आवेदन</h3>
+      <p class="small muted">पहले Customer के रूप में OTP verify करें। Seller आवेदन Admin approval तक pending रहेगा; approval से पहले सामान बेचने की अनुमति नहीं मिलेगी।</p>
       <div class="field"><label for="roleApplicantName">पूरा नाम</label><input id="roleApplicantName" autocomplete="name" maxlength="120"></div>
       <div class="field"><label for="roleApplicantMobile">10-digit मोबाइल</label><input id="roleApplicantMobile" inputmode="numeric" maxlength="10"></div>
       <div id="roleShopFields">
@@ -22746,8 +22746,8 @@ section[id^="adbm"]{display:none!important}
   var blocked=["food","veg-food","non-veg-food","tea","snacks","pizza-burgers","sweets-bakery","beverages","groceries"];
   function clean(){
     var meta=document.querySelector('meta[name="description"]');
-    if(meta)meta.content="AD Brand Market — Local Shopping, Product Marketplace and Home Delivery";
-    document.title="AD Brand Market | Shopping & Delivery";
+    if(meta)meta.content="AD Brand Market — भारत में Fashion, कपड़े, साड़ियाँ, जूते और रोज़मर्रा के non-food सामान की online shopping. Local verified sellers और home delivery marketplace.";
+    document.title="AD Brand Market | Non-Food Online Shopping Marketplace";
     var old=document.getElementById("productCategory");
     if(old)Array.from(old.options).forEach(function(o){if(/खाना|veg|non.?veg|चाय|snack/i.test(o.textContent||""))o.remove();});
     var claim=document.querySelector('button[onclick="adLiveClaimFoodOrder()"]');
@@ -22869,7 +22869,9 @@ section[id^="adbm"]{display:none!important}
 (function(){
  "use strict";
  function clean(){
-  ["delivery","adLiveDeliveryDashboard","roleDeliveryIdentityFields","roleVehicleFields","adLiveFoodHoursPanel","adLiveFoodSellerTools","adFoodPayoutTerms","adFoodCategoryBar","roleFoodComplianceFields"].forEach(function(id){var n=document.getElementById(id);if(n)n.remove();});
+  ["delivery","adLiveDeliveryDashboard","roleDeliveryIdentityFields","roleVehicleFields","adLiveFoodHoursPanel","adLiveFoodSellerTools","adFoodPayoutTerms","adFoodCategoryBar","roleFoodComplianceFields","adMarketFoodButton"].forEach(function(id){var n=document.getElementById(id);if(n)n.remove();});
+  document.querySelectorAll(".ad-customer-quick-categories [data-category]").forEach(function(n){if(["food","veg-food","non-veg-food","tea","snacks","pizza-burgers","sweets-bakery","beverages","groceries"].includes(String(n.getAttribute("data-category")||"").toLowerCase()))n.remove();});
+  if(typeof window.adCustomerSetMarketMode==="function")window.adCustomerSetMarketMode("products");else window.__adBrandCustomerMarketMode="products";
   ["adCustomerOtpRole","accountRole","role","userRole"].forEach(function(id){
    var sel=document.getElementById(id);if(!sel||!sel.options)return;
    Array.from(sel.options).forEach(function(o){if(/^(delivery|delivery_boy|rider)$/i.test(String(o.value||""))||/delivery boy|delivery partner|डिलीवरी बॉय/i.test(o.textContent||""))o.remove();});
