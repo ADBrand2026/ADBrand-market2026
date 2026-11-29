@@ -60,7 +60,7 @@ NOT READY FOR PUBLIC CUSTOMER LAUNCH. No seller/product/order/payment/courier fl
 
 ## Courier vendor due diligence — OneXShip (2026-11-29)
 - Reviewed the provider's public pricing and integrations pages after the owner submitted a contact enquiry.
-- The public Starter plan is ₹0/month and lists a COD facility, 50 shipments/month and 5 courier partners. The same pricing page lists “COD + Prepaid Remittance” and “API Support” under the ₹499/month Professional plan, not the free Starter plan. Therefore, do not assume the free plan provides AD Brand Market's required prepaid/COD settlement workflow or API integration.
+- The public Starter plan is ₹0/month and lists a COD facility, 50 shipments/month and 5 courier partners. The same pricing page lists "COD + Prepaid Remittance" and "API Support" under the ₹499/month Professional plan, not the free Starter plan. Therefore, do not assume the free plan provides AD Brand Market's required prepaid/COD settlement workflow or API integration.
 - OneXShip's integrations page advertises a custom REST API, but plan-level entitlement must be confirmed in writing before implementation.
 - Public pricing/integration pages do not establish that KYC is waived, that a minor can be the account holder, or that there is no mandatory identity/bank verification for COD settlement. Provider support must answer these questions explicitly.
 - Contact enquiry submitted by the owner; no provider response or written confirmation received at audit time. No account was created, no recharge was made, and no credentials were obtained.
@@ -70,10 +70,17 @@ NOT READY FOR PUBLIC CUSTOMER LAUNCH. No seller/product/order/payment/courier fl
 
 ## Storefront visual and source review — 2026-11-29
 - Added a lightweight motion-polish layer to the live storefront: hero entrance, product-card reveal/hover, shortcut and mobile navigation feedback, and a subtle primary-action sheen.
-- The new effects respect `prefers-reduced-motion: reduce`; the change does not alter checkout, payment, auth or courier logic.
+- The new effects respect prefers-reduced-motion: reduce; the change does not alter checkout, payment, auth or courier logic.
 - Verified the motion stylesheet is placed immediately before the actual closing body tag, outside the legacy explanatory HTML comment.
 - Static source scan found 853 HTML id attributes and 107 inline onclick attributes. Three duplicate-id matches are generated template strings used for runtime rendering, not three confirmed duplicate static DOM IDs. The 50 inline handler function names scanned all have a matching declared function/window assignment.
 - The public launch cleanup hides/removes the Food, in-house delivery-boy and self-pickup surfaces and legacy demo modules. Older code for these retired modules remains in the large single-file source; it is not being treated as deleted. Continue to enforce the backend non-food-only guard and never rely on CSS hiding as authorization.
-- GitHub Actions for the corrected motion commit `a36bd9f11c400a4b76e67496c9cb788da66856d6`: HTML validation, storefront HTML/JS validation and inline-JavaScript syntax validation all passed. Pages deployment was queued at the time of this report update.
+- GitHub Actions for the corrected motion commit a36bd9f11c400a4b76e67496c9cb788da66856d6: HTML validation, storefront HTML/JS validation and inline-JavaScript syntax validation all passed. The later Pages deployment run 46283263356 also completed successfully: build, build-status report and deploy jobs all succeeded.
 - Manual browser click-through on real mobile/desktop devices has not been performed. Static checks do not prove every user journey works.
 - Performance Advisor currently reports 13 RLS init-plan warnings, 75 unused-index notices and 33 multiple-permissive-policy notices. No indexes or policies were changed: removing them without workload and authorization analysis could degrade or break production.
+
+
+## Final check — 2026-11-29
+- Confirmed GitHub Pages workflow run 46283263356 has completed successfully. Its build, report-build-status and deploy jobs all have conclusion=success.
+- The Pages URL could not be independently fetched by the available external HTTP inspection service during this audit. Therefore, deployment success is confirmed at GitHub Actions level, but a successful public-browser response is not claimed.
+- No further storefront code was blindly changed in this final pass: the GitHub connector returned the current index.html blob metadata but no file body, so editing a large production single-file app without being able to inspect the exact source would risk breaking customer/seller flows.
+- Final release status remains NOT READY FOR PUBLIC CUSTOMER LAUNCH until the remaining launch blockers above are completed and real-device/live-provider tests pass.
