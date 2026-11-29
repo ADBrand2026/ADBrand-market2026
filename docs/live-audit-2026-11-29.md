@@ -189,3 +189,11 @@ The Consumer Protection (E-Commerce) (Amendment) Rules, 2026 are notified and co
 - Latest storefront source compile-only check: all 46 inline script blocks compiled without syntax errors. Latest index.html blob `b5910903327f547f4cfcd7dc3b69799f1e494266`.
 - Private Admin Edge Function version 19 is ACTIVE; its inline dashboard script also passed compile-only syntax validation.
 - GitHub Pages public URL could not be verified with the available public fetch, and the latest Pages deployment workflow result was not available from the connected status endpoint. No live browser or phone-device testing is claimed.
+
+
+## Seller workspace server-side Non-Food boundary hardening — 2026-11-29
+- Updated `seller_get_workspace()` with server-side checks requiring an active Non-Food seller profile; its product payload excludes `is_food=true` products and its order payload includes only `fulfillment_mode='external_courier'` orders. This avoids relying solely on storefront-side filtering for legacy Food/Self Pickup data.
+- Updated `seller_update_catalog_product(...)` to require an active Non-Food seller profile and to match only that seller's non-food product (`is_food=false`) before editing. Existing ownership check remains.
+- Both SQL migrations applied successfully. Read-back verification confirms SECURITY DEFINER remains enabled with fixed empty search_path on both functions and the Non-Food guards are present.
+- Storefront seller workspace also filters food products and shows only external-courier orders. Updated `index.html` blob `3c8f5f3c7bf775f9c114ea2086459d458f0eb0f2`, commit `8269bfdb2c7a32d9a10230f5e908543bee147831`. All 46 inline scripts passed compile-only syntax validation.
+- No live seller JWT or actual order data exists to exercise the new guards end-to-end; zero active verified sellers/products/orders remain the current production snapshot.
