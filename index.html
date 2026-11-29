@@ -2337,6 +2337,8 @@ window.adLiveLoadCatalog=async function(){
  var search=String($("adLiveSearch")?.value||"").trim().slice(0,100),category=String($("adLiveCategory")?.value||"").trim()||null;
  try{
   var city=String($("adLiveDeliveryCity")?.value||"").trim().slice(0,80),state=String($("adLiveDeliveryState")?.value||"").trim().slice(0,80),pincode=String($("adLiveDeliveryPincode")?.value||"").replace(/\D/g,"").slice(0,6);
+   if((!city||!state)&&!pincode){box.replaceChildren(liveEl("div","empty","अपने इलाके के verified sellers देखने के लिए City + State या 6-digit PIN Code भरें, फिर “मेरे इलाके के सामान दिखाएँ” दबाएँ।"));return;}
+   if(pincode&&!/^[1-9]\d{5}$/.test(pincode)){box.replaceChildren(liveEl("div","empty","सही 6-digit PIN Code भरें।"));return;}
   var result=await client.rpc("get_public_marketplace_catalog_for_zone",{p_search:search||null,p_category_slug:category,p_city:city||null,p_state:state||null,p_pincode:pincode||null});
   if(result.error)throw result.error;
   window.__adBrandLiveCatalog=liveNormalizeCatalogResult(result.data);
@@ -22871,7 +22873,11 @@ section[id^="adbm"]{display:none!important}
  function clean(){
   ["delivery","adLiveDeliveryDashboard","roleDeliveryIdentityFields","roleVehicleFields","adLiveFoodHoursPanel","adLiveFoodSellerTools","adFoodPayoutTerms","adFoodCategoryBar","roleFoodComplianceFields","adMarketFoodButton"].forEach(function(id){var n=document.getElementById(id);if(n)n.remove();});
   document.querySelectorAll(".ad-customer-quick-categories [data-category]").forEach(function(n){if(["food","veg-food","non-veg-food","tea","snacks","pizza-burgers","sweets-bakery","beverages","groceries"].includes(String(n.getAttribute("data-category")||"").toLowerCase()))n.remove();});
-  if(typeof window.adCustomerSetMarketMode==="function")window.adCustomerSetMarketMode("products");else window.__adBrandCustomerMarketMode="products";
+  var marketSwitch=document.querySelector(".ad-customer-market-switch");if(marketSwitch)marketSwitch.remove();
+  window.__adBrandCustomerMarketMode="products";
+  var market=document.getElementById("adLiveCustomerMarket");if(market){market.hidden=false;market.dataset.marketMode="products";}
+  var customerPanel=document.getElementById("customer");if(customerPanel)customerPanel.classList.add("ad-market-selected");
+  if(typeof window.applyCustomerAuthGate==="function")window.applyCustomerAuthGate();
   ["adCustomerOtpRole","accountRole","role","userRole"].forEach(function(id){
    var sel=document.getElementById(id);if(!sel||!sel.options)return;
    Array.from(sel.options).forEach(function(o){if(/^(delivery|delivery_boy|rider)$/i.test(String(o.value||""))||/delivery boy|delivery partner|डिलीवरी बॉय/i.test(o.textContent||""))o.remove();});
