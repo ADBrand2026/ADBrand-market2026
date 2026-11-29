@@ -13,7 +13,7 @@ const messages = {
     auth: "कृपया पहले लॉगिन करें।",
     body: "कार्ट में मान्य उत्पाद चुनें।",
     missing: "कुछ उत्पाद उपलब्ध नहीं हैं। कार्ट की जाँच करके फिर प्रयास करें।",
-    mixed: "एक ऑर्डर में Food और Non-Food उत्पाद साथ नहीं खरीदे जा सकते। कार्ट साफ़ करके एक श्रेणी चुनें।",
+    mixed: "अभी केवल Non-Food उत्पादों की खरीदारी उपलब्ध है। Food उत्पाद हटाकर फिर प्रयास करें.",
     success: "कार्ट की श्रेणी सत्यापित हो गई।",
     server: "अभी कार्ट सत्यापित नहीं हो पाया। कृपया दोबारा प्रयास करें।",
   },
@@ -22,7 +22,7 @@ const messages = {
     auth: "Please sign in first.",
     body: "Provide valid product IDs in the cart.",
     missing: "Some products are unavailable. Review your cart and try again.",
-    mixed: "Food and Non-Food products cannot be checked out together. Clear the cart and choose one category.",
+    mixed: "Only Non-Food products are available at launch. Remove Food products and try again.",
     success: "Cart vertical validated.",
     server: "The cart could not be validated right now. Please try again.",
   },
@@ -82,8 +82,8 @@ Deno.serve(async (request) => {
     }
 
     const verticals = [...new Set(products.map((product) => product.vertical_type))];
-    if (verticals.length !== 1) {
-      return json(422, { ok: false, code: "MIXED_VERTICAL_CART", message: t.mixed, clearCart: true, allowedVerticals: ["FOOD", "NON_FOOD"] });
+    if (verticals.length !== 1 || verticals[0] !== "NON_FOOD") {
+      return json(422, { ok: false, code: "NON_FOOD_ONLY", message: t.mixed, clearCart: true, allowedVerticals: ["NON_FOOD"] });
     }
 
     return json(200, { ok: true, code: "CART_VERTICAL_VALID", message: t.success, verticalType: verticals[0], productCount: productIds.length });
