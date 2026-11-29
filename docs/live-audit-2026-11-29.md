@@ -21,15 +21,19 @@ Point-in-time audit of the connected production Supabase project and GitHub Page
 - Revoked anon access to get_courier_checkout_readiness; authenticated callers can only read the readiness boolean/message.
 - Deployed checkout-validate Edge Function version 7; it rejects every cart except NON_FOOD.
 - Updated storefront to remove phone promotion and remove phone/laptop category options. Food and delivery-partner UI is removed/hidden by the live launch-scope cleanup.
-- GitHub Actions HTML, storefront and inline-JavaScript checks passed for latest commit 2b96536f. GitHub Pages build succeeded and deployment was in progress at last check.
-- robots.txt allows crawling and points to the repository sitemap; sitemap contains the canonical storefront URL.
+- GitHub Actions HTML, storefront and inline-JavaScript checks passed for latest storefront commit 2b96536f. The later docs-only commit fde9696a also passed its checks. Latest GitHub Pages build and deployment job both completed successfully.
+- robots.txt allows crawling and points to the repository sitemap; sitemap contains the canonical storefront URL. Successful Pages deployment does not itself prove Google indexing.
+- Reviewed active Edge Function source for checkout validation, OTP Flow SMS hook, courier webhook and private admin portal. OTP hook verifies Supabase's signed Auth Hook payload before sending; no paid SMS was sent during this audit. Retired Shiprocket webhook endpoint returns HTTP 410; courier-events uses a configured x-api-key check.
+- Final inventory query confirmed: zero active prohibited categories, zero active prohibited products, zero active verified sellers, zero active products, zero orders and zero payments. Payment methods remain COD=true, UPI=false, card=false.
+- Tested unauthenticated RPC execution as the authenticated database role: admin courier configuration and customer cart calls both failed with "Sign in required". Tested public zone catalogue as anon: it returned an array response without exposing private account records.
 
 ## Security review
 - All 95 public tables have RLS enabled.
 - Three RLS-protected internal tables have no client policies: india_postal_pincode_cache, order_delivery_otps and product_vertical_registry. These are intentionally service-side only.
 - Only one public SECURITY DEFINER function is anon-executable: get_public_marketplace_catalog_for_zone. Its output is restricted to active, verified Non-Food catalogue fields (product details, variants, public images, seller shop name/city/state and ratings); it does not return seller/customer phone numbers or street addresses.
-- Supabase Security Advisor reports 52 authenticated SECURITY DEFINER warnings, one intentional public catalogue function warning, and one leaked-password protection warning. Admin-prefixed functions sampled require active admin; seller/order functions sampled bind operations to the authenticated owner. Retired delivery/rider functions have no browser execute grants. Full negative testing of every remaining RPC is still required; do not globally revoke grants without dependency review.
+- Supabase Security Advisor reports 52 authenticated SECURITY DEFINER warnings, one intentional public catalogue function warning, and one leaked-password protection warning. Static screening found auth.uid() checks in the authenticated callable functions; admin-prefixed functions also include an active-admin gate. This is not a substitute for a full per-function authorization and ownership test with real customer/seller/admin sessions. Do not globally revoke grants without dependency review.
 - Leaked-password protection is still disabled and requires a project Auth security setting change.
+- Performance Advisor reports unused indexes and multiple permissive policies. With no real seller/product/order traffic yet, unused-index warnings are expected and indexes must not be dropped without workload evidence. Multiple permissive policies are an optimization warning, not by themselves proof of a data leak.
 
 ## Remaining launch blockers
 1. Courier account/KYC, wallet, pickup locations, API credentials, PIN serviceability, live quote, booking, AWB, tracking, cancellation, returns/RTO and COD remittance tests.
