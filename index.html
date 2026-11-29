@@ -23475,6 +23475,13 @@ button.btn.primary, #adCheckoutSubmit:not(:disabled) { background-image:linear-g
    var t=el("div");t.id="adAdminSupportQueue";t.appendChild(el("div","Support queue अभी load नहीं हुई।","empty"));p.appendChild(el("h3","🆘 Support Tickets"));p.appendChild(t);
    host.appendChild(p);
   }
+  if(!document.getElementById("adAdminAfterSalesJump")){
+   var jump=el("button","↩️ Returns & Support review खोलें","btn outline");
+   jump.id="adAdminAfterSalesJump";
+   jump.type="button";
+   jump.addEventListener("click",function(){p.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});});
+   host.insertBefore(jump,host.firstChild);
+  }
   return p;
  }
  function button(label,fn,cls){var b=el("button",label,"btn "+(cls||"outline")+" small-btn");b.type="button";b.addEventListener("click",fn);return b;}
