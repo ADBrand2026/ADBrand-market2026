@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://adbrand2026.github.io/ADBrand-market2026/sitemap.xml
