@@ -2629,7 +2629,7 @@ window.adCustomerVerifyOtp=async function(){
     customerOtpMessage("मोबाइल verify हो गया। अब Seller/Delivery आवेदन पूरा करें; Admin approval के बाद ही काम खुलेगा।",false);
     toast("OTP verify हो गया। अब आवेदन पूरा करें।");return;
    }
-  }else if(actualRole!==desiredRole){
+  }else if(actualRole!==desiredRole && !(desiredRole==="seller"&&actualRole==="customer")){
    await client.auth.signOut();
    throw new Error(actualRole==="customer"?"यह Customer account है। Login में Customer चुनें; Seller/Delivery आवेदन के लिए Register चुनें।":"यह मोबाइल चुने गए role से मेल नहीं खाता। सही role चुनें।");
   }
@@ -2640,7 +2640,14 @@ window.adCustomerVerifyOtp=async function(){
   }
   window.__adCustomerAuthPanelOpen=false;updateCustomerOtpVisibility();window.openPanel(actualRole);
   if(actualRole==="customer"){if(typeof window.adLiveRenderCart==="function")window.adLiveRenderCart();if(typeof window.adLiveLoadCustomerOrders==="function")await window.adLiveLoadCustomerOrders();if(typeof window.adLiveLoadCatalog==="function")await window.adLiveLoadCatalog();}
-  window.__adBrandPendingCustomerOtpMobile=null;window.__adBrandPendingRole=null;
+  window.__adBrandPendingCustomerOtpMobile=null;
+  if(desiredRole==="seller"&&actualRole==="customer"){
+   window.__adBrandPendingRole="seller";window.__adCustomerAuthPanelOpen=false;updateCustomerOtpVisibility();
+   openAccountAccess("seller");var sellerFields=$("roleApplicationFields");if(sellerFields)sellerFields.scrollIntoView({behavior:"smooth",block:"center"});
+   customerOtpMessage("Customer login सफल हुआ। अब Seller की दुकान जानकारी भरकर आवेदन जमा करें; approval के बाद ही बेच सकेंगे।",false);
+   toast("Customer login हो गया। अब Seller आवेदन पूरा करें।");return;
+  }
+  window.__adBrandPendingRole=null;
   customerOtpMessage(actualRole+" login सफल हुआ।",false);toast("Mobile OTP से "+actualRole+" login सफल हुआ।");
  }catch(err){console.error("OTP verification failed:",err);customerOtpMessage("OTP verify/login नहीं हुआ: "+(err.message||"OTP expired हो सकता है।"),true);}
  finally{if(verify){verify.disabled=false;verify.setAttribute("aria-disabled","false");}}
