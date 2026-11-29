@@ -826,7 +826,8 @@ body{background:#f7f7fb}
         <div id="adLiveCheckoutResult" class="notice" role="status"></div>
       </div>
     </div>
-    <div id="adCustomerOrdersSection" class="section"><h3>📦 मेरे Live Orders</h3><button class="btn outline" type="button" onclick="adLiveLoadCustomerOrders()">↻ Refresh Orders</button><div id="adLiveOrders"></div></div>
+    <div id="adCustomerOrdersSection" class="section"><h3>📦 मेरे Live Orders</h3><button class="btn outline" type="button" onclick="adLiveLoadCustomerOrders()">↻ Refresh Orders</button><div id="adLiveOrders"></div>
+       <div id="adCustomerPendingPayments"></div></div>
     <div class="section card" id="adCustomerPolicy">
       <h3>🛡️ Order, Cancellation, Return &amp; Refund Policy</h3>
       <ul class="small">
@@ -2398,12 +2399,12 @@ window.adLiveLoadPaymentInstructions=async function(){
   return cfg;
  }catch(e){console.warn("UPI payment instructions unavailable.",e);return null;}
 };
-window.adLiveRenderManualUpiPayment=async function(orders,resultBox){
+window.adLiveRenderManualUpiPayment=async function(orders,resultBox,shouldScroll){
  var client=liveClient(),cfg=window.__adBrandPaymentConfig||await window.adLiveLoadPaymentInstructions();
  if(!client||!cfg||cfg.enabled!==true)throw new Error("UPI QR payment instructions अभी configured नहीं हैं।");
  var ids=(orders||[]).map(function(o){return o.order_id;}).filter(Boolean);
  if(!ids.length)throw new Error("UPI payment के लिए order reference नहीं मिला।");
- var response=await client.from("payments").select("id,order_id,amount,status,transaction_reference").in("order_id",ids);
+ var response=await client.from("payments").select("id,order_id,amount,status,transaction_reference").in("order_id",ids).eq("status","pending");
  if(response.error)throw response.error;
  var payments=liveOptions(response.data);
  if(!payments.length)throw new Error("Payment record नहीं मिला; order status Pending है। Support से संपर्क करें।");
@@ -2429,6 +2430,11 @@ window.adLiveRenderManualUpiPayment=async function(orders,resultBox){
   var row=liveEl("div","card");
   row.appendChild(liveEl("strong","","Order "+String(order.order_code||p.order_id)));
   row.appendChild(liveEl("p","","Pay exactly "+liveMoney(p.amount)));
+   if(cfg.upi_id){
+    var payLink=liveEl("a","btn primary small-btn","UPI App खोलें");
+    payLink.href="upi://pay?pa="+encodeURIComponent(String(cfg.upi_id))+"&pn="+encodeURIComponent(String(cfg.account_name||"AD Brand Market"))+"&am="+encodeURIComponent(Number(p.amount).toFixed(2))+"&cu=INR&tn="+encodeURIComponent("AD Brand Market "+String(order.order_code||p.order_id));
+    payLink.rel="noopener noreferrer";row.appendChild(payLink);
+   }
   if(p.transaction_reference){
    row.appendChild(liveEl("p","small","UTR/reference submitted: "+p.transaction_reference+" · Status: "+p.status+" (bank verification pending)"));
   }else{
@@ -2450,7 +2456,7 @@ window.adLiveRenderManualUpiPayment=async function(orders,resultBox){
   }
   panel.appendChild(row);
  });
- if(resultBox){resultBox.replaceChildren(panel);resultBox.scrollIntoView({behavior:"smooth",block:"center"});}
+ if(resultBox){resultBox.replaceChildren(panel);if(shouldScroll!==false)resultBox.scrollIntoView({behavior:"smooth",block:"center"});}
 };
 window.adLiveCheckout=async function(){
  var client=liveClient(),cart=window.__adBrandLiveCart||[],resultBox=$("adLiveCheckoutResult");
@@ -23158,5 +23164,37 @@ section[id^="adbm"]{display:none!important}
 })();
 </script>
 
+<script id="ad-customer-pending-upi-payments">
+(function(){
+ "use strict";
+ window.adLiveLoadPendingUpiPayments=async function(){
+  var box=document.getElementById("adCustomerPendingPayments"),client=typeof liveClient==="function"?liveClient():null;
+  if(!box||!client||window.__adBrandAuthRole!=="customer")return;
+  try{
+   var result=await client.rpc("customer_get_workspace");
+   if(result.error)throw result.error;
+   var orders=liveOptions(result.data&&result.data.orders);
+   var pending=orders.filter(function(o){return String(o.payment_method||"")==="upi_qr"&&String(o.payment_status||"")==="pending";})
+    .map(function(o){return {order_id:o.order_id||o.id,order_code:o.order_code,total_amount:o.total_amount};})
+    .filter(function(o){return !!o.order_id;});
+   if(!pending.length){box.replaceChildren();return;}
+   await window.adLiveRenderManualUpiPayment(pending,box,false);
+  }catch(e){
+   box.textContent="Pending UPI payment details load नहीं हुईं। दोबारा Refresh करें; दोबारा payment न भेजें।";
+   console.warn("Pending UPI payments could not load.",e);
+  }
+ };
+ var original=window.adLiveLoadCustomerOrders;
+ if(typeof original==="function"&&!original.__adPendingUpiWrapped){
+  var wrapped=async function(){
+   var result=await original.apply(this,arguments);
+   if(window.__adBrandAuthRole==="customer")await window.adLiveLoadPendingUpiPayments();
+   return result;
+  };
+  wrapped.__adPendingUpiWrapped=true;
+  window.adLiveLoadCustomerOrders=wrapped;
+ }
+})();
+</script>
 </body>
 </html>
