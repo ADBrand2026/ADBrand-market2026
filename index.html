@@ -23226,5 +23226,25 @@ section[id^="adbm"]{display:none!important}
  }
 })();
 </script>
+
+<script id="ad-launch-category-guard">
+(function(){
+  "use strict";
+  var blocked = new Set(["mobile-phones","computers-laptops"]);
+  function cleanLaunchCategories(){
+    ["adLiveCategory","adNonFoodCategory","productCategory","productCategoryFilter"].forEach(function(id){
+      var select=document.getElementById(id);
+      if(!select)return;
+      Array.from(select.options||[]).forEach(function(option){
+        if(blocked.has(String(option.value||"")))option.remove();
+      });
+      if(blocked.has(String(select.value||"")))select.value="";
+    });
+    document.querySelectorAll('[data-category="mobile-phones"],[data-category="computers-laptops"]').forEach(function(node){node.remove();});
+  }
+  cleanLaunchCategories();
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",cleanLaunchCategories,{once:true});
+})();
+</script>
 </body>
 </html>
