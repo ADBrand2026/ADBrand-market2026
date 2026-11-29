@@ -1372,32 +1372,7 @@ window.adLoadSellerPayoutOverview = async function () {
 </script>
 
 
-<style id="ad-visual-polish-motion-v1">
-/* Lightweight marketplace motion polish. No layout or checkout behavior changes. */
-@keyframes adbmHeroRise { from { opacity:0; transform:translateY(18px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
-@keyframes adbmSoftGlow { 0%,100% { box-shadow:0 8px 24px rgba(125,45,105,.10); } 50% { box-shadow:0 14px 34px rgba(125,45,105,.18); } }
-@keyframes adbmCardIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
-@keyframes adbmCtaSheen { 0% { background-position:180% 0; } 100% { background-position:-180% 0; } }
-.ad-store-hero { animation:adbmHeroRise .65s cubic-bezier(.2,.75,.25,1) both; }
-.ad-store-hero .ad-store-bag { animation:adBagFloat 4.2s ease-in-out infinite, adbmSoftGlow 5s ease-in-out infinite; }
-.ad-store-shortcuts > button { transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
-.ad-store-shortcuts > button:hover { transform:translateY(-4px); box-shadow:0 12px 28px rgba(70,35,70,.13); }
-#adLiveCatalog .product-card { animation:adbmCardIn .38s ease both; transition:transform .2s ease, box-shadow .2s ease; }
-#adLiveCatalog .product-card:nth-child(2n) { animation-delay:.035s; }
-#adLiveCatalog .product-card:nth-child(3n) { animation-delay:.07s; }
-#adLiveCatalog .product-card:hover { transform:translateY(-4px); box-shadow:0 16px 34px rgba(35,25,45,.13); }
-.ad-customer-jump button, .ad-mobile-bottom-nav button { transition:transform .16s ease, background-color .18s ease, box-shadow .18s ease; }
-.ad-customer-jump button:active, .ad-mobile-bottom-nav button:active { transform:scale(.96); }
-button.btn.primary, #adCheckoutSubmit:not(:disabled) { background-image:linear-gradient(110deg,transparent 0%,rgba(255,255,255,.22) 45%,transparent 70%); background-size:220% 100%; animation:adbmCtaSheen 5s ease-in-out infinite; }
-.panel.active { animation:adbmHeroRise .24s ease-out both; }
-@media (prefers-reduced-motion:reduce) {
- .ad-store-hero, .ad-store-hero .ad-store-bag, #adLiveCatalog .product-card,
- button.btn.primary, #adCheckoutSubmit:not(:disabled) { animation:none!important; }
- .ad-store-shortcuts > button, #adLiveCatalog .product-card,
- .ad-customer-jump button, .ad-mobile-bottom-nav button { transition:none!important; }
- .ad-store-shortcuts > button:hover, #adLiveCatalog .product-card:hover { transform:none!important; }
-}
-</style>
+
 
 </body> or </html> until the final page.
 -->
@@ -23274,5 +23249,31 @@ section[id^="adbm"]{display:none!important}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",cleanLaunchCategories,{once:true});
 })();
 </script>
+<style id="ad-visual-polish-motion-v1">
+/* Lightweight marketplace motion polish. No layout or checkout behavior changes. */
+@keyframes adbmHeroRise { from { opacity:0; transform:translateY(18px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
+@keyframes adbmSoftGlow { 0%,100% { box-shadow:0 8px 24px rgba(125,45,105,.10); } 50% { box-shadow:0 14px 34px rgba(125,45,105,.18); } }
+@keyframes adbmCardIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+@keyframes adbmCtaSheen { 0% { background-position:180% 0; } 100% { background-position:-180% 0; } }
+.ad-store-hero { animation:adbmHeroRise .65s cubic-bezier(.2,.75,.25,1) both; }
+.ad-store-hero .ad-store-bag { animation:adBagFloat 4.2s ease-in-out infinite, adbmSoftGlow 5s ease-in-out infinite; }
+.ad-store-shortcuts > button { transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.ad-store-shortcuts > button:hover { transform:translateY(-4px); box-shadow:0 12px 28px rgba(70,35,70,.13); }
+#adLiveCatalog .product-card { animation:adbmCardIn .38s ease both; transition:transform .2s ease, box-shadow .2s ease; }
+#adLiveCatalog .product-card:nth-child(2n) { animation-delay:.035s; }
+#adLiveCatalog .product-card:nth-child(3n) { animation-delay:.07s; }
+#adLiveCatalog .product-card:hover { transform:translateY(-4px); box-shadow:0 16px 34px rgba(35,25,45,.13); }
+.ad-customer-jump button, .ad-mobile-bottom-nav button { transition:transform .16s ease, background-color .18s ease, box-shadow .18s ease; }
+.ad-customer-jump button:active, .ad-mobile-bottom-nav button:active { transform:scale(.96); }
+button.btn.primary, #adCheckoutSubmit:not(:disabled) { background-image:linear-gradient(110deg,transparent 0%,rgba(255,255,255,.22) 45%,transparent 70%); background-size:220% 100%; animation:adbmCtaSheen 5s ease-in-out infinite; }
+.panel.active { animation:adbmHeroRise .24s ease-out both; }
+@media (prefers-reduced-motion:reduce) {
+ .ad-store-hero, .ad-store-hero .ad-store-bag, #adLiveCatalog .product-card,
+ button.btn.primary, #adCheckoutSubmit:not(:disabled) { animation:none!important; }
+ .ad-store-shortcuts > button, #adLiveCatalog .product-card,
+ .ad-customer-jump button, .ad-mobile-bottom-nav button { transition:none!important; }
+ .ad-store-shortcuts > button:hover, #adLiveCatalog .product-card:hover { transform:none!important; }
+}
+</style>
 </body>
 </html>
