@@ -9,7 +9,7 @@ begin
     join pg_namespace n on n.oid=p.pronamespace
     where n.nspname='public'
       and (
-        p.proname like 'rider\\_%' escape '\\'
+        left(p.proname,6) = 'rider_'
         or p.proname in (
           'seller_mark_self_pickup_ready',
           'seller_record_pickup_cod_collection',
