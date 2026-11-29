@@ -21,7 +21,9 @@ This is a point-in-time technical audit. It is not a production-readiness declar
 - Retired rider/delivery-boy, food-order and self-pickup RPCs were revoked from PUBLIC, anon and authenticated; a read-back confirmed all 20 targeted RPCs are no longer executable by anon/authenticated.
 - GitHub Actions HTML, storefront and inline-JavaScript validation workflows passed on commit b4193a0e.
 - GitHub Pages build and deploy jobs completed successfully for commit b4193a0e; public URL and live HTTP response still need independent verification.
-- Retired rider/delivery-boy, food-order-stage and seller self-pickup/service-area RPC execute grants were revoked from PUBLIC, anon and authenticated. Functions were retained for audit/history.
+- Retired rider/delivery-boy, food-order-stage and seller self-pickup/service-area RPC execute grants were revoked from PUBLIC, anon and authenticated. Remaining delivery_get_service_areas and delivery_set_service_areas RPCs were also revoked; functions were retained for audit/history.
+- Disabled Mobile Phones and Computers/Laptops categories at database level; a private trigger blocks new products assigned to retired Food/Grocery, phone and laptop categories, even if someone reactivates a category.
+- UPI was disabled in payment_methods until the owner supplies the real QR/UPI ID; COD remains configured, but order creation is still blocked until courier readiness is enabled.
 - GitHub source for checkout-validate was updated to match the deployed function.
 
 ## Security advisor findings to continue
