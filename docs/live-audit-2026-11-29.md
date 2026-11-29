@@ -56,3 +56,13 @@ NOT READY FOR PUBLIC CUSTOMER LAUNCH. No seller/product/order/payment/courier fl
 - All 19 authenticated-callable admin-prefixed functions contain an active-admin authorization gate. This was a static source check, not a substitute for negative tests using real non-admin and admin JWT sessions.
 - No function grants were changed during this additional review. Broadly revoking authenticated EXECUTE would break customer, seller and admin workflows.
 - Remaining limitation: real customer/seller/admin session tests, OTP end-to-end, live courier booking and payment tests still require real provider/account participation. Leaked-password protection still needs the Supabase Auth dashboard setting.
+
+
+## Courier vendor due diligence — OneXShip (2026-11-29)
+- Reviewed the provider's public pricing and integrations pages after the owner submitted a contact enquiry.
+- The public Starter plan is ₹0/month and lists a COD facility, 50 shipments/month and 5 courier partners. The same pricing page lists “COD + Prepaid Remittance” and “API Support” under the ₹499/month Professional plan, not the free Starter plan. Therefore, do not assume the free plan provides AD Brand Market's required prepaid/COD settlement workflow or API integration.
+- OneXShip's integrations page advertises a custom REST API, but plan-level entitlement must be confirmed in writing before implementation.
+- Public pricing/integration pages do not establish that KYC is waived, that a minor can be the account holder, or that there is no mandatory identity/bank verification for COD settlement. Provider support must answer these questions explicitly.
+- Contact enquiry submitted by the owner; no provider response or written confirmation received at audit time. No account was created, no recharge was made, and no credentials were obtained.
+- Decision: OneXShip remains an unverified lead, not an approved courier integration. Keep checkout disabled; do not buy the ₹499 plan or recharge until KYC/age eligibility, COD settlement, prepaid handling, API entitlement, and all forward/RTO/return charges are confirmed.
+- Public pages reviewed: https://www.onexship.in/pricing and https://www.onexship.in/integrations
