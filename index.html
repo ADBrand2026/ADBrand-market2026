@@ -1032,6 +1032,17 @@ body{background:#f7f7fb}
       <button class="btn outline" type="button" onclick="adLiveLoadSellerReturns()">↻ Refresh Returns / RTO</button>
       <div id="adLiveSellerReturnsList" aria-live="polite"><div class="empty">Seller login के बाद return/RTO records यहाँ आएँगे।</div></div>
     </div>
+    <div id="adLiveSellerSupport" class="section card">
+      <h3>🆘 Seller Support Centre</h3>
+      <p class="small muted">Order, courier, payment, product listing या account की समस्या के लिए ticket बनाएँ। Admin का जवाब और ticket status नीचे दिखेगा।</p>
+      <div class="form-grid">
+        <div class="field"><label for="adSellerSupportSubject">विषय / Subject</label><input id="adSellerSupportSubject" maxlength="180" placeholder="जैसे Courier pickup नहीं हुआ"></div>
+        <div class="field"><label for="adSellerSupportCategory">समस्या की category</label><select id="adSellerSupportCategory"><option value="order">Order</option><option value="delivery">Delivery / Courier</option><option value="payment">Payment / Payout</option><option value="product">Product / Listing</option><option value="return_refund">Return / RTO</option><option value="seller">Seller Account</option><option value="other">Other</option></select></div>
+      </div>
+      <div class="field"><label for="adSellerSupportDescription">पूरी समस्या</label><textarea id="adSellerSupportDescription" maxlength="3000" rows="3" placeholder="Order code, समस्या कब हुई और क्या मदद चाहिए—यहाँ लिखें।"></textarea></div>
+      <button class="btn primary" type="button" onclick="adLiveCreateSellerSupportTicket()">📨 Submit Seller Support Ticket</button>
+      <div id="adLiveSellerSupportList" aria-live="polite"><div class="empty">Seller login के बाद आपके support tickets यहाँ दिखेंगे।</div></div>
+    </div>
   </div>
   <div id="legacySellerDemo" hidden>
   <div class="notice">खाना, चाय और Snacks: AD rider से delivery only; कपड़े, जूते और चप्पल: customer के घर पर courier delivery only—self-pickup नहीं।</div>
@@ -23359,6 +23370,81 @@ button.btn.primary, #adCheckoutSubmit:not(:disabled) { background-image:linear-g
  }
  document.addEventListener("DOMContentLoaded",function(){
   if(window.__adBrandAuthRole==="seller")window.adLiveLoadSellerReturns();
+ });
+})();
+</script>
+<script id="ad-seller-support-workspace-v1">
+(function(){
+ "use strict";
+ function node(tag,value,className){
+  var el=document.createElement(tag);
+  if(className)el.className=className;
+  el.textContent=value==null||value===""?"—":String(value);
+  return el;
+ }
+ window.adLiveLoadSellerSupport=async function(){
+  var box=document.getElementById("adLiveSellerSupportList");
+  if(!box)return;
+  box.replaceChildren();
+  if(window.__adBrandAuthRole!=="seller"){box.appendChild(node("div","अपने Seller account से login करें।","empty"));return;}
+  var client=typeof liveClient==="function"?liveClient():window.adBrandSupabase;
+  if(!client){box.appendChild(node("div","Secure database connection उपलब्ध नहीं है।","empty"));return;}
+  box.appendChild(node("div","Support tickets load हो रहे हैं…","empty"));
+  try{
+   var response=await client.rpc("seller_get_support_workspace");
+   if(response.error)throw response.error;
+   var tickets=Array.isArray(response.data&&response.data.tickets)?response.data.tickets:[];
+   box.replaceChildren(node("h4","मेरे Support Tickets ("+tickets.length+")"));
+   if(!tickets.length){box.appendChild(node("div","अभी कोई support ticket नहीं है।","empty"));return;}
+   tickets.forEach(function(ticket){
+    var card=document.createElement("article");card.className="card";
+    card.append(
+     node("strong",(ticket.ticket_code||"Ticket")+" · "+(ticket.subject||"Support")),
+     node("p","Category: "+(ticket.category||"other")+" · Priority: "+(ticket.priority||"normal")+" · Status: "+(ticket.status||"open"),"small"),
+     node("p",ticket.description||""),
+     node("p","Created: "+(ticket.created_at?new Date(ticket.created_at).toLocaleString():"—"),"small muted")
+    );
+    (Array.isArray(ticket.messages)?ticket.messages:[]).forEach(function(message){
+     var reply=document.createElement("div");reply.className="notice";
+     reply.append(node("strong",(message.sender_role==="admin"?"Admin reply":"Your message")+" · "+(message.created_at?new Date(message.created_at).toLocaleString():"—")),node("p",message.message||""));
+     card.appendChild(reply);
+    });
+    box.appendChild(card);
+   });
+  }catch(error){box.replaceChildren(node("div","Support tickets load नहीं हुए: "+(error&&error.message||"Unknown error"),"empty"));}
+ };
+ window.adLiveCreateSellerSupportTicket=async function(){
+  if(window.__adBrandAuthRole!=="seller"){toast("Seller Support के लिए Seller login जरूरी है।");return;}
+  var subject=String(document.getElementById("adSellerSupportSubject")?.value||"").trim();
+  var description=String(document.getElementById("adSellerSupportDescription")?.value||"").trim();
+  var category=String(document.getElementById("adSellerSupportCategory")?.value||"other");
+  if(subject.length<3||description.length<5){toast("Subject और समस्या का विवरण पूरा भरें।");return;}
+  var client=typeof liveClient==="function"?liveClient():window.adBrandSupabase;
+  if(!client){toast("Secure database connection उपलब्ध नहीं है।");return;}
+  var button=document.querySelector('#adLiveSellerSupport button[onclick="adLiveCreateSellerSupportTicket()"]');
+  if(button)button.disabled=true;
+  try{
+   var result=await client.rpc("seller_create_support_ticket",{p_subject:subject,p_description:description,p_category:category,p_order_id:null});
+   if(result.error)throw result.error;
+   document.getElementById("adSellerSupportSubject").value="";
+   document.getElementById("adSellerSupportDescription").value="";
+   toast("Support ticket बन गया: "+(result.data?.ticket_code||"submitted"));
+   await window.adLiveLoadSellerSupport();
+  }catch(error){toast("Support ticket submit नहीं हुआ: "+(error&&error.message||"Unknown error"));}
+  finally{if(button)button.disabled=false;}
+ };
+ var original=window.adLiveLoadSellerWorkspace;
+ if(typeof original==="function"&&!original.__adSupportWrapped){
+  var wrapped=async function(){
+   var result=await original.apply(this,arguments);
+   if(window.__adBrandAuthRole==="seller")await window.adLiveLoadSellerSupport();
+   return result;
+  };
+  wrapped.__adSupportWrapped=true;
+  window.adLiveLoadSellerWorkspace=wrapped;
+ }
+ document.addEventListener("DOMContentLoaded",function(){
+  if(window.__adBrandAuthRole==="seller")window.adLiveLoadSellerSupport();
  });
 })();
 </script>
