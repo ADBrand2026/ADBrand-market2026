@@ -817,7 +817,7 @@ body{background:#f7f7fb}
           <div class="field"><label for="adCheckoutPincode">PIN Code</label><input id="adCheckoutPincode" inputmode="numeric" maxlength="6" autocomplete="postal-code"><small id="adCheckoutPincodeStatus" class="small muted">PIN डालने पर उपलब्ध postal record से District/State भरने की कोशिश होगी; confirm करें।</small></div>
           <div class="field"><label>Map pin (optional)</label><button class="btn outline" type="button" onclick="adLiveUseCustomerLocation()">📍 Use current location</button><small id="adCheckoutLocationStatus" class="muted">Optional map pin helps the rider find your gate. Full house, area and landmark address is still required.</small><input id="adCheckoutLatitude" type="hidden"><input id="adCheckoutLongitude" type="hidden"></div>
           <div class="field"><label for="adCheckoutAddressLabel">Address label</label><select id="adCheckoutAddressLabel"><option value="Home">🏠 Home / घर</option><option value="Work">🏢 Work / काम</option><option value="Other">📍 Other / दूसरा</option></select></div>
-          <div class="field"><label for="adCheckoutPayment">भुगतान विकल्प</label><select id="adCheckoutPayment"><option value="cod">Cash on Delivery (COD)</option><option value="upi" disabled>UPI — setup pending (not available yet)</option></select></div>
+          <div class="field"><label for="adCheckoutPayment">भुगतान विकल्प</label><select id="adCheckoutPayment"><option value="cod">Cash on Delivery (COD)</option><option value="upi_qr" disabled>UPI QR — QR setup pending</option></select><div id="adUpiPaymentHelp" class="small muted">UPI QR विकल्प QR और UPI ID configure होने के बाद खुलेगा। बैंक में पुष्टि होने तक भुगतान Pending रहेगा।</div></div>
           <div class="notice" id="adCourierHomeDeliveryNote">🚚 AD Brand Market में सभी parcels external courier से घर पहुँचेंगे। Self Pickup और अपना Delivery Boy नहीं होगा। Shiprocket/NimbusPost की live booking, customer-approved courier charge और tracking पूरी तरह test होने तक checkout अस्थायी रूप से बंद है।</div>
           <div class="field"><label for="adCheckoutNotes">Order instructions (optional)</label><input id="adCheckoutNotes" maxlength="500" placeholder="Gate, floor, landmark, delivery instructions…"></div>
         </div>
@@ -2383,6 +2383,75 @@ window.adLiveRenderCart=function(){
  }
  box.appendChild(liveEl("h3","", "कुल अनुमानित राशि: "+liveMoney(total+platformFee)));
 };
+window.adLiveLoadPaymentInstructions=async function(){
+ var client=liveClient();if(!client)return null;
+ try{
+  var r=await client.from("platform_settings").select("setting_value").eq("setting_key","payment_upi_qr").maybeSingle();
+  if(r.error)throw r.error;
+  var cfg=r.data&&r.data.setting_value&&typeof r.data.setting_value==="object"?r.data.setting_value:{};
+  window.__adBrandPaymentConfig=cfg;
+  var ready=cfg.enabled===true&&(String(cfg.upi_id||"").trim().length>3||String(cfg.qr_image_url||"").trim().length>8);
+  var option=document.querySelector("#adCheckoutPayment option[value='upi_qr']");
+  if(option){option.disabled=!ready;option.textContent=ready?"UPI QR से पहले भुगतान करें":"UPI QR — QR setup pending";}
+  var help=$("adUpiPaymentHelp");
+  if(help)help.textContent=ready?"UPI भुगतान करने के बाद हर order का UTR/reference number भरें। बैंक में पुष्टि होने तक भुगतान Pending रहेगा।":"UPI QR विकल्प QR और UPI ID configure होने के बाद खुलेगा।";
+  return cfg;
+ }catch(e){console.warn("UPI payment instructions unavailable.",e);return null;}
+};
+window.adLiveRenderManualUpiPayment=async function(orders,resultBox){
+ var client=liveClient(),cfg=window.__adBrandPaymentConfig||await window.adLiveLoadPaymentInstructions();
+ if(!client||!cfg||cfg.enabled!==true)throw new Error("UPI QR payment instructions अभी configured नहीं हैं।");
+ var ids=(orders||[]).map(function(o){return o.order_id;}).filter(Boolean);
+ if(!ids.length)throw new Error("UPI payment के लिए order reference नहीं मिला।");
+ var response=await client.from("payments").select("id,order_id,amount,status,transaction_reference").in("order_id",ids);
+ if(response.error)throw response.error;
+ var payments=liveOptions(response.data);
+ if(!payments.length)throw new Error("Payment record नहीं मिला; order status Pending है। Support से संपर्क करें।");
+ var panel=liveEl("section","card");
+ panel.appendChild(liveEl("h3","","🔐 UPI QR — सुरक्षित भुगतान"));
+ panel.appendChild(liveEl("p","small","हर order के लिए दिखाई गई exact राशि ही भेजें। UPI PIN/OTP किसी के साथ साझा न करें। Screenshot से payment verified नहीं होगा।"));
+ var qrUrl=String(cfg.qr_image_url||"").trim();
+ if(qrUrl){
+  try{
+   var parsed=new URL(qrUrl);
+   if(parsed.protocol==="https:"){
+    var image=liveEl("img");image.src=parsed.href;image.alt="AD Brand Market UPI payment QR";image.loading="lazy";image.referrerPolicy="no-referrer";image.style.cssText="display:block;width:min(260px,100%);height:auto;margin:12px auto;border:1px solid #e5e7eb;border-radius:14px;background:#fff;padding:8px";panel.appendChild(image);
+   }
+  }catch(_e){}
+ }
+ if(cfg.upi_id){
+  panel.appendChild(liveEl("p","", "UPI ID: "+String(cfg.upi_id)));
+  var copy=liveEl("button","btn outline small-btn","UPI ID Copy करें");copy.type="button";copy.onclick=function(){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(String(cfg.upi_id)).then(function(){toast("UPI ID copied.");}).catch(function(){toast("UPI ID copy नहीं हुआ; manually copy करें।");});}};panel.appendChild(copy);
+ }
+ if(cfg.account_name)panel.appendChild(liveEl("p","small","Account name: "+String(cfg.account_name)));
+ payments.forEach(function(p){
+  var order=(orders||[]).find(function(o){return o.order_id===p.order_id;})||{};
+  var row=liveEl("div","card");
+  row.appendChild(liveEl("strong","","Order "+String(order.order_code||p.order_id)));
+  row.appendChild(liveEl("p","","Pay exactly "+liveMoney(p.amount)));
+  if(p.transaction_reference){
+   row.appendChild(liveEl("p","small","UTR/reference submitted: "+p.transaction_reference+" · Status: "+p.status+" (bank verification pending)"));
+  }else{
+   var ref=liveEl("input","search-input");ref.type="text";ref.maxLength=35;ref.autocomplete="off";ref.placeholder="UPI UTR / transaction reference (8–35 characters)";
+   var submit=liveEl("button","btn primary small-btn","UTR जमा करें");submit.type="button";
+   submit.onclick=async function(){
+    var value=String(ref.value||"").trim().replace(/\s+/g,"");
+    if(!/^[A-Za-z0-9-]{8,35}$/.test(value)){toast("Valid UPI UTR/reference 8–35 characters में भरें।");return;}
+    submit.disabled=true;
+    try{
+     var saved=await client.from("payments").update({transaction_reference:value}).eq("id",p.id).eq("status","pending").is("transaction_reference",null).select("id").maybeSingle();
+     if(saved.error)throw saved.error;
+     if(!saved.data)throw new Error("Reference submit नहीं हुआ। यह payment पहले submit या update हो चुका है।");
+     p.transaction_reference=value;row.replaceChildren(liveEl("strong","","Order "+String(order.order_code||p.order_id)),liveEl("p","","Pay exactly "+liveMoney(p.amount)),liveEl("p","small","UTR/reference जमा हो गया। Bank verification के बाद ही Paid होगा।"));
+     toast("UPI reference जमा हुआ; Admin bank में जाँच करेगा।");
+    }catch(e){liveError("UPI reference जमा नहीं हुआ",e);submit.disabled=false;}
+   };
+   row.append(ref,submit);
+  }
+  panel.appendChild(row);
+ });
+ if(resultBox){resultBox.replaceChildren(panel);resultBox.scrollIntoView({behavior:"smooth",block:"center"});}
+};
 window.adLiveCheckout=async function(){
  var client=liveClient(),cart=window.__adBrandLiveCart||[],resultBox=$("adLiveCheckoutResult");
  if(!client||!window.__adBrandAuthUser||window.__adBrandAuthRole!=="customer"){toast("Order करने के लिए Customer login जरूरी है।");openAccountAccess("customer");return;}
@@ -2406,8 +2475,14 @@ window.adLiveCheckout=async function(){
   var res=await client.rpc("checkout_marketplace_order_v2",{p_items:cart.map(function(x){return {product_id:x.product_id,variant_id:x.variant_id,quantity:x.quantity};}),p_address:address,p_payment_method:payment,p_notes:notes||null,p_nonfood_fulfillment:fulfillment});
   if(res.error)throw res.error;
   window.__adBrandLiveCart=[];adLiveRenderCart();
-  if(resultBox){resultBox.textContent="Order request database में बन गया। External courier की actual booking और AWB confirm होने तक parcel shipped नहीं माना जाएगा। "+JSON.stringify(res.data?.orders?.map(function(o){return o.order_code+" ("+o.status+")";})||[]);}
-  toast("Order बनाया गया। Payment अभी verified नहीं है।");
+  if(payment==="upi_qr"){
+   try{await window.adLiveLoadPaymentInstructions();await window.adLiveRenderManualUpiPayment(res.data?.orders||[],resultBox);}
+   catch(paymentError){if(resultBox)resultBox.textContent="Order request बन गया है, लेकिन QR/payment instructions load नहीं हुईं। Payment Pending है; दोबारा payment न करें। "+(paymentError.message||"");liveError("UPI payment details load नहीं हुईं",paymentError);}
+   toast("UPI order request बन गई। Bank verification होने तक payment Pending रहेगा।");
+  }else{
+   if(resultBox){resultBox.textContent="Order request database में बन गया। External courier की actual booking और AWB confirm होने तक parcel shipped नहीं माना जाएगा। "+JSON.stringify(res.data?.orders?.map(function(o){return o.order_code+" ("+o.status+")";})||[]);}
+   toast("Order बनाया गया। COD payment delivery पर ही collect होगा।");
+  }
   await adLiveLoadCustomerOrders();await adLiveLoadCatalog();
  }catch(e){liveError("Order place नहीं हुआ",e);if(resultBox)resultBox.textContent=e?.message||"Order save नहीं हुआ; दोबारा प्रयास करें।";}
  finally{if(window.adLiveRefreshCourierReadiness)window.adLiveRefreshCourierReadiness();else if(btn)btn.disabled=true;}
@@ -3362,6 +3437,7 @@ if(!window.__adBrandCustomerTrackRefreshInterval){
  },30000);
 }
 document.addEventListener("DOMContentLoaded",function(){
+ if($("adCheckoutPayment"))window.adLiveLoadPaymentInstructions();
  if($("adLiveSearch"))window.adLiveLoadCatalog();
  if(window.__adBrandAuthRole==="customer"){window.adLiveLoadCustomerOrders();}
  if(window.__adBrandAuthRole==="seller"){window.adLiveLoadSellerWorkspace();}
