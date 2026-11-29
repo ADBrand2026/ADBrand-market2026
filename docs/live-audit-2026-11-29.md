@@ -180,3 +180,12 @@ The Consumer Protection (E-Commerce) (Amendment) Rules, 2026 are notified and co
 - No create-settlement, approve-payment, mark-paid or bank-transfer action was added. A stored `paid` status is not proof of a bank transfer; Admin must reconcile separately against the actual bank statement.
 - `seller_get_payout_overview` remains an illustrative read-only estimate, not a real payable balance; its hard-coded 5% is explicitly illustrative only. No payout settings, payout rates or seller funds were changed.
 - Admin HTML script passed compile-only syntax validation before version 19 deployment. Live Admin login and real settlement rows remain untested; currently there are no live orders or settlement records.
+
+
+## Final production-state snapshot — 2026-11-29
+- Direct read-only Supabase query: 2 active customer profiles; 0 active verified Non-Food sellers; 0 active Non-Food products; 0 orders; 0 payment records; 0 seller settlement records.
+- Courier provider config: Shiprocket, NimbusPost and Delhivery One are all disabled, never health-checked and not checkout-ready.
+- Payment settings: COD flag is true, UPI false, cards false. UPI ID, account name and QR image are unset. Checkout remains blocked by courier readiness, so the COD flag alone does not mean customers can place COD orders.
+- Latest storefront source compile-only check: all 46 inline script blocks compiled without syntax errors. Latest index.html blob `b5910903327f547f4cfcd7dc3b69799f1e494266`.
+- Private Admin Edge Function version 19 is ACTIVE; its inline dashboard script also passed compile-only syntax validation.
+- GitHub Pages public URL could not be verified with the available public fetch, and the latest Pages deployment workflow result was not available from the connected status endpoint. No live browser or phone-device testing is claimed.
