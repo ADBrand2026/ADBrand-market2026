@@ -84,3 +84,47 @@ NOT READY FOR PUBLIC CUSTOMER LAUNCH. No seller/product/order/payment/courier fl
 - The Pages URL could not be independently fetched by the available external HTTP inspection service during this audit. Therefore, deployment success is confirmed at GitHub Actions level, but a successful public-browser response is not claimed.
 - No further storefront code was blindly changed in this final pass: the GitHub connector returned the current index.html blob metadata but no file body, so editing a large production single-file app without being able to inspect the exact source would risk breaking customer/seller flows.
 - Final release status remains NOT READY FOR PUBLIC CUSTOMER LAUNCH until the remaining launch blockers above are completed and real-device/live-provider tests pass.
+
+
+## Final feature-gap and India marketplace compliance checklist — 2026-11-29
+This section separates required marketplace capabilities from what has actually been verified. A requirement listed here is not a claim that the current storefront already implements it.
+
+### Customer-facing capabilities to verify before opening orders
+- Product discovery: keyword search, category navigation, relevant filters, price/rating sorting, clear empty states and pagination or load-more.
+- Product detail: multiple images, accurate title/description, variant selection, available stock, seller identity, total price and delivery estimate/serviceability, country of origin, warranty/guarantee and return eligibility.
+- Shopping: persistent cart, quantity updates, remove/save-for-later, wishlist, clear item/quantity/price/delivery/tax total before confirmation, explicit final order confirmation (no preselected consent).
+- Account: phone OTP sign-up/login, logout, session expiry, profile, saved addresses, address edit/delete/default selection, account data access/deletion request channel.
+- Orders: confirmation/receipt, order list/details, shipment/AWB tracking, cancellation eligibility, return/replacement/refund request, status history and customer support.
+- Trust/support: visible customer-care contact, grievance officer contact, complaint form/reference number, privacy notice, terms, shipping, cancellation, returns/refunds, payment and seller policies.
+- Do not display a payment mode as available unless it is actually configured and tested. Current state remains COD enabled in settings but checkout is blocked; UPI and card are disabled.
+
+### Seller-facing capabilities to verify before onboarding real sellers
+- Seller registration and approval state, identity/business details collected only as legally and operationally required, seller terms and policy acceptance, support contact.
+- Shop profile and public seller identity; pickup/return address and serviceable PIN codes; bank/payout details handled securely and verified before settlement.
+- Product create/edit/draft/submit, image upload, category validation, price/MRP/discount history, stock/inventory, SKU, variants, parcel weight/dimensions, country of origin, warranty and return eligibility.
+- Seller order queue, order detail, accept/decline rules, packing/ready-to-ship handoff, courier/AWB/tracking, cancellation, return/RTO handling, payout ledger and reconciliation.
+- Seller dashboard must not expose another seller's products, orders, customer addresses, phone numbers or payout details.
+
+### Private admin capabilities to verify
+- Private admin-only access (no public admin registration or navigation), active-admin authorization on every privileged operation.
+- Seller approval/suspension; product moderation/category controls; complaint/dispute queue; order/refund oversight; courier configuration and webhook health; payment/COD reconciliation; payout reconciliation; audit log and role management.
+- Ability to suspend fraudulent listings/sellers and retain a reason/history; never edit customer payment status merely from a screenshot or client-side claim.
+- Operational alerting for failed OTP, failed checkout, courier webhook errors, COD remittance mismatch and refund SLA breach.
+
+### India marketplace compliance work due before 1 January 2027
+The Consumer Protection (E-Commerce) (Amendment) Rules, 2026 are notified and come into force on 1 January 2027. Official PIB summary and Gazette were checked during this audit. Before public marketplace operation, obtain appropriate legal review and implement the provisions that apply to this business model:
+- Clearly display the platform's legal name, principal business address, website details, customer-care contact and grievance-officer contact.
+- Grievance officer workflow: acknowledge within 48 hours, provide the complainant a copy of the recorded complaint, and redress within one month; join the National Consumer Helpline convergence process as required by the amendment.
+- Seller details and product disclosures: business name, geographic address, customer-care contact and other required seller details; returns/refunds/exchange/warranty, delivery/shipment, payment modes and other product facts; imported goods require importer/country-of-origin disclosures as applicable.
+- Explain the main ranking parameters in plain language; do not manipulate search results; label sponsored listings clearly.
+- If a discount is advertised, retain price history and show the prior price (lowest price in the preceding 30 days) alongside the reduced price.
+- Seller name must be clearly shown on invoices at the same font size as the platform name.
+- Perform annual dark-pattern self-audit and display the required certificate; avoid deceptive urgency, hidden charges, forced add-ons, preselected consent and obstructive cancellation/returns.
+- Review restrictions on marketplace use of consumer information and bundled unrelated fees; obtain express affirmative consent where required.
+- DPDP Rules 2025 have phased commencement; build clear purpose-specific privacy notices, data minimisation, secure retention/deletion and user-rights workflows ahead of the applicable commencement dates. Confirm exact applicability and dates with qualified Indian counsel.
+
+### Evidence and limits of this Google/web review
+- Search results returned official 2026 amendment material and the official Gazette; they did not return a usable indexed copy of the AD Brand Market storefront. Direct external page retrieval also failed in the available inspection service. This is not proof that Google has de-indexed the site.
+- The connected GitHub file reader returned the current index.html blob SHA but an empty file body in this session. Therefore, this pass did not certify the presence or absence of each individual customer/seller button, and no speculative edit was made to the large production HTML/JS file.
+- The GitHub Pages deployment job was verified successful. That proves deployment job success, not that every live browser interaction works.
+- Treat the customer, seller and admin lists above as the final acceptance-test checklist, not as a claim that each feature is implemented. The release decision remains NOT READY FOR PUBLIC CUSTOMER LAUNCH until live-device and provider end-to-end tests pass.
