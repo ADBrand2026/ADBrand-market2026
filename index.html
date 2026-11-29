@@ -1026,6 +1026,12 @@ body{background:#f7f7fb}
     </div>
     <div class="section"><h3>📦 Live inventory</h3><div id="adLiveSellerProducts"></div></div>
     <div class="section"><h3>🧾 Live seller orders / parcel slips</h3><div id="adLiveSellerOrders"></div></div>
+    <div id="adLiveSellerReturns" class="section card">
+      <h3>↩️ Returns &amp; RTO Operations</h3>
+      <p class="small muted">Customer return requests और courier Return-to-Origin (RTO) updates यहाँ देखें। यह view केवल आपके अपने seller orders दिखाता है। Return approve करना, reverse pickup book करना या refund भेजना Admin/provider verification के बिना यहाँ नहीं होगा।</p>
+      <button class="btn outline" type="button" onclick="adLiveLoadSellerReturns()">↻ Refresh Returns / RTO</button>
+      <div id="adLiveSellerReturnsList" aria-live="polite"><div class="empty">Seller login के बाद return/RTO records यहाँ आएँगे।</div></div>
+    </div>
   </div>
   <div id="legacySellerDemo" hidden>
   <div class="notice">खाना, चाय और Snacks: AD rider से delivery only; कपड़े, जूते और चप्पल: customer के घर पर courier delivery only—self-pickup नहीं।</div>
@@ -23234,16 +23240,22 @@ section[id^="adbm"]{display:none!important}
 (function(){
   "use strict";
   var blocked = new Set(["mobile-phones","computers-laptops"]);
+  function isHighValueCategory(option){
+    var value=String(option&&option.value||"").toLowerCase().replace(/_/g,"-");
+    var label=String(option&&option.textContent||"").toLowerCase();
+    return blocked.has(value)||/\\b(mobile phones?|smartphones?|computers?|laptops?)\\b/.test(value+" "+label);
+  }
   function cleanLaunchCategories(){
     ["adLiveCategory","adNonFoodCategory","productCategory","productCategoryFilter"].forEach(function(id){
       var select=document.getElementById(id);
       if(!select)return;
-      Array.from(select.options||[]).forEach(function(option){
-        if(blocked.has(String(option.value||"")))option.remove();
-      });
-      if(blocked.has(String(select.value||"")))select.value="";
+      Array.from(select.options||[]).forEach(function(option){if(isHighValueCategory(option))option.remove();});
+      if(isHighValueCategory({value:select.value,textContent:select.options[select.selectedIndex]?.textContent}))select.value="";
     });
-    document.querySelectorAll('[data-category="mobile-phones"],[data-category="computers-laptops"]').forEach(function(node){node.remove();});
+    document.querySelectorAll("[data-category]").forEach(function(node){
+      var value=String(node.getAttribute("data-category")||"").toLowerCase().replace(/_/g,"-");
+      if(blocked.has(value)||/\\b(mobile phones?|smartphones?|computers?|laptops?)\\b/.test((node.textContent||"").toLowerCase()))node.remove();
+    });
   }
   cleanLaunchCategories();
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",cleanLaunchCategories,{once:true});
@@ -23275,5 +23287,80 @@ button.btn.primary, #adCheckoutSubmit:not(:disabled) { background-image:linear-g
  .ad-store-shortcuts > button:hover, #adLiveCatalog .product-card:hover { transform:none!important; }
 }
 </style>
+<script id="ad-seller-return-rto-workspace-v1">
+(function(){
+ "use strict";
+ function textNode(tag,value,className){
+  var node=document.createElement(tag);
+  if(className)node.className=className;
+  node.textContent=value==null||value===""?"—":String(value);
+  return node;
+ }
+ function money(value){
+  var n=Number(value);
+  return Number.isFinite(n)?"₹"+n.toFixed(2):"—";
+ }
+ window.adLiveLoadSellerReturns=async function(){
+  var box=document.getElementById("adLiveSellerReturnsList");
+  if(!box)return;
+  box.replaceChildren();
+  if(window.__adBrandAuthRole!=="seller"){
+   box.appendChild(textNode("div","अपने Seller account से login करें।","empty"));
+   return;
+  }
+  var client=typeof liveClient==="function"?liveClient():window.adBrandSupabase;
+  if(!client){box.appendChild(textNode("div","Secure database connection उपलब्ध नहीं है।","empty"));return;}
+  box.appendChild(textNode("div","Returns और RTO records load हो रहे हैं…","empty"));
+  try{
+   var response=await client.rpc("seller_get_return_operations");
+   if(response.error)throw response.error;
+   var data=response.data||{},returns=Array.isArray(data.returns)?data.returns:[],rtos=Array.isArray(data.rto_shipments)?data.rto_shipments:[];
+   box.replaceChildren();
+   var returnHeading=textNode("h4","Customer Return Requests ("+returns.length+")");
+   box.appendChild(returnHeading);
+   if(!returns.length)box.appendChild(textNode("div","अभी कोई customer return request नहीं है।","empty"));
+   returns.forEach(function(item){
+    var card=document.createElement("article");card.className="card";
+    card.append(
+     textNode("strong",(item.order_code||"Order")+" · "+(item.product_name||"Product")),
+     textNode("p","Variant: "+(item.variant_name||"—")+" · Quantity: "+(item.quantity||1),"small"),
+     textNode("p","Reason: "+(item.reason||"—")),
+     textNode("p","Status: "+(item.status||"pending")+" · Request: "+(item.created_at?new Date(item.created_at).toLocaleString():"—"),"small"),
+     textNode("p","Admin note: "+(item.review_note||"अभी कोई review note नहीं है।"),"small muted")
+    );
+    box.appendChild(card);
+   });
+   box.appendChild(textNode("h4","Courier RTO / Returned Shipments ("+rtos.length+")"));
+   if(!rtos.length)box.appendChild(textNode("div","अभी कोई RTO/returned courier shipment report नहीं हुई।","empty"));
+   rtos.forEach(function(item){
+    var card=document.createElement("article");card.className="card";
+    card.append(
+     textNode("strong",(item.order_code||"Order")+" · "+(item.courier_name||"Courier")),
+     textNode("p","AWB: "+(item.awb_code||item.tracking_number||"अभी assign नहीं हुआ")),
+     textNode("p","Status: "+(item.shipment_status||item.last_tracking_status||"—")+" · Returned: "+(item.returned_at?new Date(item.returned_at).toLocaleString():"Not confirmed"),"small"),
+     textNode("p","RTO charge: "+money(item.rto_charge)+" · Reverse charge: "+money(item.reverse_charge),"small muted")
+    );
+    box.appendChild(card);
+   });
+   if(!returns.length&&!rtos.length)box.appendChild(textNode("p","Last checked: "+new Date(data.as_of||Date.now()).toLocaleString(),"small muted"));
+  }catch(error){
+   box.replaceChildren(textNode("div","Returns/RTO load नहीं हुए: "+(error&&error.message||"Unknown error"),"empty"));
+  }
+ };
+ var original=window.adLiveLoadSellerWorkspace;
+ if(typeof original==="function"&&!original.__adReturnsWrapped){
+  var wrapped=async function(){
+   var result=await original.apply(this,arguments);
+   if(window.__adBrandAuthRole==="seller")await window.adLiveLoadSellerReturns();
+   return result;
+  };
+  wrapped.__adReturnsWrapped=true;
+  window.adLiveLoadSellerWorkspace=wrapped;
+ }
+ document.addEventListener("DOMContentLoaded",function(){
+  if(window.__adBrandAuthRole==="seller")window.adLiveLoadSellerReturns();
+ });
+})();
+</script>
 </body>
 </html>
