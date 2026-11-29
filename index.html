@@ -23178,7 +23178,8 @@ section[id^="adbm"]{display:none!important}
  "use strict";
  window.adLiveLoadPendingUpiPayments=async function(){
   var box=document.getElementById("adCustomerPendingPayments"),client=typeof liveClient==="function"?liveClient():null;
-  if(!box||!client||window.__adBrandAuthRole!=="customer")return;
+  if(!box)return;
+  if(!client||window.__adBrandAuthRole!=="customer"){box.replaceChildren();return;}
   try{
    var result=await client.rpc("customer_get_workspace");
    if(result.error)throw result.error;
@@ -23197,11 +23198,19 @@ section[id^="adbm"]{display:none!important}
  if(typeof original==="function"&&!original.__adPendingUpiWrapped){
   var wrapped=async function(){
    var result=await original.apply(this,arguments);
-   if(window.__adBrandAuthRole==="customer")await window.adLiveLoadPendingUpiPayments();
+   await window.adLiveLoadPendingUpiPayments();
    return result;
   };
   wrapped.__adPendingUpiWrapped=true;
   window.adLiveLoadCustomerOrders=wrapped;
+ }
+ var authClient=window.adBrandSupabase;
+ if(authClient&&authClient.auth&&typeof authClient.auth.onAuthStateChange==="function"){
+  authClient.auth.onAuthStateChange(function(_event,session){
+   if(!session){
+    ["adCustomerPendingPayments","adLiveCheckoutResult"].forEach(function(id){var node=document.getElementById(id);if(node)node.replaceChildren();});
+   }
+  });
  }
 })();
 </script>
