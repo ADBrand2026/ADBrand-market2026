@@ -3027,7 +3027,7 @@ window.adLiveLoadSellerWorkspace=async function(){
   if(hoursClose&&seller.closing_time)hoursClose.value=String(seller.closing_time).slice(0,5);
   document.querySelectorAll('input[name="adLiveOpenDay"]').forEach(function(el){el.checked=liveOptions(seller.operating_days).map(Number).includes(Number(el.value));});
   var hoursStatus=$("adLiveHoursStatus");if(hoursStatus)hoursStatus.textContent=isFood?(seller.hours_enabled?"Weekly schedule "+String(seller.opening_time||"").slice(0,5)+"–"+String(seller.closing_time||"").slice(0,5)+" · "+(seller.hours_open_now?"currently within hours":"currently outside hours"):"No automatic schedule enabled."):"Not applicable to non-food sellers; always online.";
-  adLiveRenderSellerProducts(w.products||[],productsBox);adLiveRenderSellerOrders(w.orders||[],ordersBox);
+  adLiveRenderSellerProducts((w.products||[]).filter(function(p){return p.is_food!==true;}),productsBox);adLiveRenderSellerOrders((w.orders||[]).filter(function(o){return o.fulfillment_mode==="external_courier";}),ordersBox);
  }catch(e){liveError("Seller workspace load नहीं हुआ",e);if(status)status.textContent=e?.message||"Seller profile load नहीं हुआ। Admin approval/document verification required हो सकती है।";}
 };
 function adLiveRenderSellerProducts(products,box){
@@ -3044,7 +3044,7 @@ function adLiveRenderSellerProducts(products,box){
  });
 }
 function adLiveRenderSellerOrders(orders,box){
- if(!box)return;box.replaceChildren();if(!orders.length){box.appendChild(liveEl("div","empty","अभी कोई order नहीं है।"));return;}
+ if(!box)return;box.replaceChildren();if(!orders.length){box.appendChild(liveEl("div","empty","अभी कोई external-courier Non-Food order नहीं है। पुराने Food और Self Pickup orders यहाँ नहीं दिखेंगे।"));return;}
  orders.forEach(function(o){var card=liveEl("div","card"),items=liveOptions(o.items).map(function(i){return (i.name||"Item")+" ×"+i.quantity+(i.variant_name?" · "+i.variant_name:"");}).join(", ");
   card.append(liveEl("h4","",(o.order_code||o.id)+" · "+o.status),liveEl("p","small",items),liveEl("p","small","Customer: "+[o.address?.full_name,o.address?.mobile,o.address?.address_line,o.address?.city,o.address?.pincode].filter(Boolean).join(" · ")),liveEl("p","small","Total "+liveMoney(o.total_amount)+" · "+(o.payment_method||"COD")+" / "+(o.payment_status||"pending")));
   card.appendChild(liveEl("p","small muted","Order barcode reference: "+(o.internal_barcode||"—")));
