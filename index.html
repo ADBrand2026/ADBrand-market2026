@@ -1974,7 +1974,7 @@ async function submitRoleApplication() {
   if ($("adRoleApplicationStatusLabel")) $("adRoleApplicationStatusLabel").textContent = "आवेदन प्राप्त — Admin Review Pending";
   if ($("adRoleApplicationStatusText")) $("adRoleApplicationStatusText").textContent = (requestedRole === "delivery"
     ? "आपका Delivery Partner आवेदन और private documents जमा हो गए हैं। Admin दस्तावेज़ों की जाँच करेगा; जरूरत पड़ने पर correction माँगा जा सकता है।"
-    : "आपका Seller आवेदन और private documents जमा हो गए हैं। Food Seller के FSSAI दस्तावेज़ सहित Admin दुकान की जानकारी जाँचेगा; जरूरत पड़ने पर correction माँगा जा सकता है।") +
+    : "आपका Non-Food Seller आवेदन और private documents जमा हो गए हैं। Admin दुकान की जानकारी और जरूरी documents जाँचेगा; जरूरत पड़ने पर correction माँगा जा सकता है।") +
     (user?.phone_confirmed_at ? "" : " मोबाइल OTP अभी ₹0 launch mode में pending है; असली SMS सेवा उपलब्ध होने और mobile verification पूरा होने तक account को Seller/Delivery access नहीं मिलेगा।");
   if ($("adRoleApplicationStatusId")) $("adRoleApplicationStatusId").textContent = application.id;
   const statusCard = $("adRoleApplicationStatus");
@@ -2634,7 +2634,7 @@ window.adCustomerVerifyOtp=async function(){
    throw new Error(actualRole==="customer"?"यह Customer account है। Login में Customer चुनें; Seller/Delivery आवेदन के लिए Register चुनें।":"यह मोबाइल चुने गए role से मेल नहीं खाता। सही role चुनें।");
   }
   if(!["customer","seller","delivery"].includes(actualRole)){await client.auth.signOut();throw new Error("इस account का role मान्य नहीं है।");}
-  window.__adBrandAuthUser=user;window.__adBrandAuthRole=actualRole;window.__adBrandCustomerMarketMode=null;adUpdateAuthEntryVisibility();
+  window.__adBrandAuthUser=user;window.__adBrandAuthRole=actualRole;window.__adBrandCustomerMarketMode="products";adUpdateAuthEntryVisibility();
   if(actualRole==="customer"&&(!String(pr.data.full_name||"").trim()||!String(pr.data.mobile||"").trim())){
    var saved=await client.rpc("customer_update_profile",{p_full_name:name||pr.data.full_name||"Customer",p_mobile:mobile});if(saved.error)throw saved.error;
   }
