@@ -152,3 +152,13 @@ The Consumer Protection (E-Commerce) (Amendment) Rules, 2026 are notified and co
 - Supabase Security Advisor after both seller RPC additions: 3 intentional service-only RLS tables, 1 intentional public catalogue SECURITY DEFINER warning, 55 authenticated SECURITY DEFINER warnings (all require per-function authorization review; do not treat the count alone as proof of a vulnerability), and leaked-password protection disabled. Health Advisor returned no findings.
 - Latest storefront source commit for the Returns/RTO + Seller Support UI: `13c4876d620a6fa13f5fc03d342115675ffd083d`; seller support SQL migration file commit: `4c71a71939738fca6778c3f45e00f9d4bfdc3b4e`.
 - GitHub Actions status for the newest push commits is not yet visible through the connected status endpoint; public deployment and real-device interaction are not claimed.
+
+
+## Admin after-sales review queue — 2026-11-29
+- Added a private Admin Returns & Support review panel to the Admin dashboard, plus a direct shortcut. It lists open customer return requests with order/product/amount/payment context and open customer/seller support tickets with submitter role and ticket details.
+- Admin actions call existing database RPCs only: return approve/reject/mark received/queue refund review/close; support ticket in-progress/waiting-customer/resolved/closed with an optional Admin reply. The UI explicitly warns that return approval does not book reverse pickup and refund review does not transfer money.
+- The underlying Admin RPCs were inspected: both require an active Admin profile (role admin or is_admin), are SECURITY DEFINER with fixed empty search_path, and cannot be executed by anon. Negative unauthenticated invocation checks for both RPCs were rejected as expected. This does not replace testing with a real Admin JWT session.
+- Seller navigation now has direct Returns/RTO and Support shortcuts. Seller payout overview already existed as a read-only estimate; its current RPC explicitly says illustrative 5% commission only, no settlement creation and no money movement. Do not present that estimate as an actual payout.
+- JavaScript syntax validation of all 47 inline script blocks in the latest index.html passed using a compile-only check. No runtime/browser interaction or Pages deployment is claimed.
+- Latest storefront commit: `7805dbd39a7622c8f2d86bac84bfe84463b86c78`. Latest index.html blob: `7b8606f9f2c1df882f023ff5c65389b5ae5e3e95`.
+- Launch remains NOT READY until actual customer/seller/admin sessions, provider-backed courier booking and tracking, verified payment flows, refunds, and mobile/desktop end-to-end tests pass.
