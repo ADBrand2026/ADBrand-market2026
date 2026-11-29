@@ -18,13 +18,16 @@ This is a point-in-time technical audit. It is not a production-readiness declar
 - Seller type constraint now allows only non_food.
 - Anonymous execution of courier readiness RPC was revoked.
 - checkout-validate Edge Function was updated and deployed as version 7; it now rejects all carts except NON_FOOD before checkout.
+- Retired rider/delivery-boy, food-order and self-pickup RPCs were revoked from PUBLIC, anon and authenticated; a read-back confirmed all 20 targeted RPCs are no longer executable by anon/authenticated.
+- GitHub Actions HTML, storefront and inline-JavaScript validation workflows passed on commit b4193a0e.
+- GitHub Pages build and deploy jobs completed successfully for commit b4193a0e; public URL and live HTTP response still need independent verification.
 - Retired rider/delivery-boy, food-order-stage and seller self-pickup/service-area RPC execute grants were revoked from PUBLIC, anon and authenticated. Functions were retained for audit/history.
 - GitHub source for checkout-validate was updated to match the deployed function.
 
 ## Security advisor findings to continue
 - Three internal tables have RLS with no client policies: india_postal_pincode_cache, order_delivery_otps, product_vertical_registry. These appear intentionally service-only; verify Edge Function/service access.
 - Public catalog RPC is SECURITY DEFINER and anon-callable. This is intentional only if it returns active public Non-Food catalogue data and no private seller/customer fields; inspect its complete body and test with anon role.
-- 74 SECURITY DEFINER functions were previously flagged for authenticated EXECUTE. The warning alone does not prove exploitability: function bodies must enforce auth.uid ownership/role checks. Admin functions sampled include explicit active-admin checks. Seller functions sampled include active seller ownership checks.
+- 74 SECURITY DEFINER functions were previously flagged for authenticated EXECUTE. The warning alone does not prove exploitability: function bodies must enforce auth.uid ownership/role checks. Admin functions sampled include explicit active-admin checks. Seller functions sampled include active seller ownership checks. After retiring the rider/food/self-pickup RPC surface, the authenticated SECURITY DEFINER warning count dropped from 74 to 54.
 - Leaked-password protection remains disabled; must be enabled in Supabase Auth dashboard.
 - Do not globally revoke SECURITY DEFINER RPC grants without dependency review; doing so could break valid customer/seller/admin workflows.
 
