@@ -22877,7 +22877,11 @@ section[id^="adbm"]{display:none!important}
   window.__adBrandCustomerMarketMode="products";
   var market=document.getElementById("adLiveCustomerMarket");if(market){market.hidden=false;market.dataset.marketMode="products";}
   var customerPanel=document.getElementById("customer");if(customerPanel)customerPanel.classList.add("ad-market-selected");
+  var zone=document.getElementById("adLiveFoodZoneFilter");if(zone)zone.style.display="grid";
+  var category=document.getElementById("adLiveCategory");if(category&&category.closest(".field"))category.closest(".field").style.display="";
+  var foodBar=document.getElementById("adFoodCategoryBar");if(foodBar)foodBar.remove();
   if(typeof window.applyCustomerAuthGate==="function")window.applyCustomerAuthGate();
+  if(typeof window.adLiveLoadCatalog==="function")window.adLiveLoadCatalog();
   ["adCustomerOtpRole","accountRole","role","userRole"].forEach(function(id){
    var sel=document.getElementById(id);if(!sel||!sel.options)return;
    Array.from(sel.options).forEach(function(o){if(/^(delivery|delivery_boy|rider)$/i.test(String(o.value||""))||/delivery boy|delivery partner|डिलीवरी बॉय/i.test(o.textContent||""))o.remove();});
