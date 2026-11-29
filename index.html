@@ -1981,7 +1981,8 @@ async function submitRoleApplication() {
   if (statusCard) { statusCard.hidden = false; statusCard.style.display = "block"; statusCard.dataset.completed = "true"; statusCard.scrollIntoView({behavior:"smooth",block:"center"}); }
   if ($("roleApplicationFields")) { $("roleApplicationFields").hidden = true; $("roleApplicationFields").style.display = "none"; }
   if ($("accountAccessButtons")) $("accountAccessButtons").hidden = true;
-  toast((requestedRole === "delivery" ? "Delivery Partner" : "Seller") + " आवेदन जमा हो गया। Application ID सुरक्षित रखें।");
+  window.__adBrandPendingRole=null;
+  toast("Non-Food Seller आवेदन जमा हो गया। Application ID सुरक्षित रखें।");
 }
 
 /* Simple 3-step application wizard for Seller and Delivery Partner.
