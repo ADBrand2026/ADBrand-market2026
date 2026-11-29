@@ -172,3 +172,11 @@ The Consumer Protection (E-Commerce) (Amendment) Rules, 2026 are notified and co
 - Removed the visible Admin cards for Food service zones/rider dispatch, legacy COD cash handover for food rider/self-pickup, delivery incidents/customer waiting, and rider cancellation penalties. These legacy database functions/tables were not dropped; removing old database objects without a dependency audit would risk breaking unrelated historical records.
 - Seller application review now filters requested_role=seller and seller_type=non_food. Seller verification queue filters non_food. Account directory filters customer/seller. Product inventory filters is_food=false and seller_type=non_food.
 - Admin HTML JavaScript passed compile-only syntax validation before deployment. Actual Admin OTP sign-in and live UI action testing remain pending.
+
+
+## Seller settlement visibility in Private Admin — 2026-11-29
+- Deployed Private Admin Edge Function version 19 (active). Added a read-only Seller Settlements & Payout Readiness section to the actual separate Admin portal.
+- The section lists settlement period, gross, commission, refund adjustments, net settlement record, settlement status, paid_at and seller payout method/verification status. It intentionally does not select or display payout_details/bank account/UPI identifiers.
+- No create-settlement, approve-payment, mark-paid or bank-transfer action was added. A stored `paid` status is not proof of a bank transfer; Admin must reconcile separately against the actual bank statement.
+- `seller_get_payout_overview` remains an illustrative read-only estimate, not a real payable balance; its hard-coded 5% is explicitly illustrative only. No payout settings, payout rates or seller funds were changed.
+- Admin HTML script passed compile-only syntax validation before version 19 deployment. Live Admin login and real settlement rows remain untested; currently there are no live orders or settlement records.
