@@ -23243,7 +23243,7 @@ section[id^="adbm"]{display:none!important}
   function isHighValueCategory(option){
     var value=String(option&&option.value||"").toLowerCase().replace(/_/g,"-");
     var label=String(option&&option.textContent||"").toLowerCase();
-    return blocked.has(value)||/\\b(mobile phones?|smartphones?|computers?|laptops?)\\b/.test(value+" "+label);
+    return blocked.has(value)||/(mobile phones?|smartphones?|computers?|laptops?)/i.test(value+" "+label);
   }
   function cleanLaunchCategories(){
     ["adLiveCategory","adNonFoodCategory","productCategory","productCategoryFilter"].forEach(function(id){
@@ -23254,7 +23254,7 @@ section[id^="adbm"]{display:none!important}
     });
     document.querySelectorAll("[data-category]").forEach(function(node){
       var value=String(node.getAttribute("data-category")||"").toLowerCase().replace(/_/g,"-");
-      if(blocked.has(value)||/\\b(mobile phones?|smartphones?|computers?|laptops?)\\b/.test((node.textContent||"").toLowerCase()))node.remove();
+      if(blocked.has(value)||/(mobile phones?|smartphones?|computers?|laptops?)/i.test((node.textContent||"").toLowerCase()))node.remove();
     });
   }
   cleanLaunchCategories();
