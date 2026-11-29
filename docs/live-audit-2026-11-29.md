@@ -197,3 +197,10 @@ The Consumer Protection (E-Commerce) (Amendment) Rules, 2026 are notified and co
 - Both SQL migrations applied successfully. Read-back verification confirms SECURITY DEFINER remains enabled with fixed empty search_path on both functions and the Non-Food guards are present.
 - Storefront seller workspace also filters food products and shows only external-courier orders. Updated `index.html` blob `3c8f5f3c7bf775f9c114ea2086459d458f0eb0f2`, commit `8269bfdb2c7a32d9a10230f5e908543bee147831`. All 46 inline scripts passed compile-only syntax validation.
 - No live seller JWT or actual order data exists to exercise the new guards end-to-end; zero active verified sellers/products/orders remain the current production snapshot.
+
+
+## Additional seller RPC boundary hardening — 2026-11-29
+- Applied further SQL migrations to `seller_update_catalog_variant`, `seller_set_shop_open`, and `seller_get_payout_overview`: each now requires an active Non-Food seller profile; variant edits match only that seller's `is_food=false` product; payout estimate counts only external-courier delivered orders and their external-courier shipping costs.
+- Applied migrations to `seller_get_return_operations` so customer returns and RTO rows are restricted to external-courier Non-Food seller orders, and to `seller_create_support_ticket` so any linked order must be that seller's external-courier order.
+- Read-back check confirms these seller RPCs are SECURITY DEFINER with fixed empty search_path, anon cannot execute them, and authenticated execution is retained. Non-Food seller guards are present on all relevant seller workspace/product/variant/shop/payout/returns/support functions.
+- No live seller JWT or live shipment/return/payout records are available for end-to-end action tests; no settlement or transfer was initiated.
