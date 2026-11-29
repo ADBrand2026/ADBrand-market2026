@@ -2544,6 +2544,7 @@ window.adLiveOpenCheckout=function(){
  }
  var details=$("adLiveCheckoutDetails");
  if(details){details.hidden=false;details.scrollIntoView({behavior:"smooth",block:"start"});}
+ if(typeof window.adLiveLoadPaymentInstructions==="function")window.adLiveLoadPaymentInstructions();
 };
 function customerOtpMessage(message,isError){
  var box=$("adCustomerOtpStatus");if(!box)return;
