@@ -66,3 +66,14 @@ NOT READY FOR PUBLIC CUSTOMER LAUNCH. No seller/product/order/payment/courier fl
 - Contact enquiry submitted by the owner; no provider response or written confirmation received at audit time. No account was created, no recharge was made, and no credentials were obtained.
 - Decision: OneXShip remains an unverified lead, not an approved courier integration. Keep checkout disabled; do not buy the ₹499 plan or recharge until KYC/age eligibility, COD settlement, prepaid handling, API entitlement, and all forward/RTO/return charges are confirmed.
 - Public pages reviewed: https://www.onexship.in/pricing and https://www.onexship.in/integrations
+
+
+## Storefront visual and source review — 2026-11-29
+- Added a lightweight motion-polish layer to the live storefront: hero entrance, product-card reveal/hover, shortcut and mobile navigation feedback, and a subtle primary-action sheen.
+- The new effects respect `prefers-reduced-motion: reduce`; the change does not alter checkout, payment, auth or courier logic.
+- Verified the motion stylesheet is placed immediately before the actual closing body tag, outside the legacy explanatory HTML comment.
+- Static source scan found 853 HTML id attributes and 107 inline onclick attributes. Three duplicate-id matches are generated template strings used for runtime rendering, not three confirmed duplicate static DOM IDs. The 50 inline handler function names scanned all have a matching declared function/window assignment.
+- The public launch cleanup hides/removes the Food, in-house delivery-boy and self-pickup surfaces and legacy demo modules. Older code for these retired modules remains in the large single-file source; it is not being treated as deleted. Continue to enforce the backend non-food-only guard and never rely on CSS hiding as authorization.
+- GitHub Actions for the corrected motion commit `a36bd9f11c400a4b76e67496c9cb788da66856d6`: HTML validation, storefront HTML/JS validation and inline-JavaScript syntax validation all passed. Pages deployment was queued at the time of this report update.
+- Manual browser click-through on real mobile/desktop devices has not been performed. Static checks do not prove every user journey works.
+- Performance Advisor currently reports 13 RLS init-plan warnings, 75 unused-index notices and 33 multiple-permissive-policy notices. No indexes or policies were changed: removing them without workload and authorization analysis could degrade or break production.
