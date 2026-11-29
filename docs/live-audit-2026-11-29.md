@@ -47,3 +47,12 @@ Point-in-time audit of the connected production Supabase project and GitHub Page
 
 ## Release decision
 NOT READY FOR PUBLIC CUSTOMER LAUNCH. No seller/product/order/payment/courier flow has passed a complete real-world end-to-end test. Keep checkout disabled until courier readiness is verified.
+
+
+## Additional authorization review — 2026-11-29 (read-only)
+- Re-ran Supabase Security and Health Advisors after the production changes. Health Advisor returned no findings. Security Advisor still reports the expected 3 service-only RLS tables, 1 intentionally public catalogue SECURITY DEFINER RPC, 52 authenticated SECURITY DEFINER RPCs, and leaked-password protection disabled.
+- Read-only catalog scan of all 52 authenticated-callable SECURITY DEFINER functions: all 52 have a fixed function-level search_path; none uses dynamic EXECUTE or FORMAT-based SQL construction.
+- 50 of the 52 functions contain an auth.uid() identity check. The two exceptions are the public zone catalogue RPC (which intentionally serves anonymous storefront browsing) and get_courier_checkout_readiness(), which returns only a boolean readiness state and a generic message; it does not return provider credentials.
+- All 19 authenticated-callable admin-prefixed functions contain an active-admin authorization gate. This was a static source check, not a substitute for negative tests using real non-admin and admin JWT sessions.
+- No function grants were changed during this additional review. Broadly revoking authenticated EXECUTE would break customer, seller and admin workflows.
+- Remaining limitation: real customer/seller/admin session tests, OTP end-to-end, live courier booking and payment tests still require real provider/account participation. Leaked-password protection still needs the Supabase Auth dashboard setting.
