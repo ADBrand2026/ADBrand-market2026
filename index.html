@@ -2410,17 +2410,31 @@ window.adLiveRenderCart=function(){
 window.adLiveLoadPaymentInstructions=async function(){
  var client=liveClient();if(!client)return null;
  try{
-  var r=await client.from("platform_settings").select("setting_value").eq("setting_key","payment_upi_qr").maybeSingle();
-  if(r.error)throw r.error;
-  var cfg=r.data&&r.data.setting_value&&typeof r.data.setting_value==="object"?r.data.setting_value:{};
+  var results=await Promise.all([
+   client.from("platform_settings").select("setting_value").eq("setting_key","payment_upi_qr").maybeSingle(),
+   client.from("platform_settings").select("setting_value").eq("setting_key","payment_methods").maybeSingle()
+  ]);
+  if(results[0].error||results[1].error)throw (results[0].error||results[1].error);
+  var cfg=results[0].data&&results[0].data.setting_value&&typeof results[0].data.setting_value==="object"?results[0].data.setting_value:{};
+  var methods=results[1].data&&results[1].data.setting_value&&typeof results[1].data.setting_value==="object"?results[1].data.setting_value:{};
   window.__adBrandPaymentConfig=cfg;
-  var ready=cfg.enabled===true&&(String(cfg.upi_id||"").trim().length>3||String(cfg.qr_image_url||"").trim().length>8);
-  var option=document.querySelector("#adCheckoutPayment option[value='upi_qr']");
-  if(option){option.disabled=!ready;option.textContent=ready?"UPI QR से पहले भुगतान करें":"UPI QR — QR setup pending";}
+  var ready=cfg.enabled===true&&methods.upi===true&&(String(cfg.upi_id||"").trim().length>3||String(cfg.qr_image_url||"").trim().length>8);
+  var codReady=methods.cod===true;
+  var upiOption=document.querySelector("#adCheckoutPayment option[value='upi_qr']");
+  var codOption=document.querySelector("#adCheckoutPayment option[value='cod']");
+  if(upiOption){upiOption.disabled=!ready;upiOption.textContent=ready?"UPI QR से पहले भुगतान करें":"UPI QR — QR setup pending";}
+  if(codOption){codOption.disabled=!codReady;codOption.textContent=codReady?"Cash on Delivery (COD)":"Cash on Delivery — अभी बंद";}
   var help=$("adUpiPaymentHelp");
-  if(help)help.textContent=ready?"UPI भुगतान करने के बाद हर order का UTR/reference number भरें। बैंक में पुष्टि होने तक भुगतान Pending रहेगा।":"UPI QR विकल्प QR और UPI ID configure होने के बाद खुलेगा।";
+  if(help)help.textContent=ready?"UPI भुगतान करने के बाद हर order का UTR/reference number भरें। बैंक में पुष्टि होने तक भुगतान Pending रहेगा।":(!codReady?"COD और UPI दोनों payment settings में अभी बंद हैं।":"UPI QR विकल्प QR और UPI ID configure होने के बाद खुलेगा।");
   return cfg;
- }catch(e){console.warn("UPI payment instructions unavailable.",e);return null;}
+ }catch(e){
+  console.warn("Payment instructions unavailable.",e);
+  var codOption=document.querySelector("#adCheckoutPayment option[value='cod']");
+  var upiOption=document.querySelector("#adCheckoutPayment option[value='upi_qr']");
+  if(codOption)codOption.disabled=true;
+  if(upiOption)upiOption.disabled=true;
+  return null;
+ }
 };
 window.adLiveRenderManualUpiPayment=async function(orders,resultBox,shouldScroll){
  var client=liveClient(),cfg=window.__adBrandPaymentConfig||await window.adLiveLoadPaymentInstructions();
