@@ -990,13 +990,13 @@ body{background:#f7f7fb}
       <button class="btn primary" type="button" onclick="adLiveAddNonFoodProduct()">➕ Add non-food product</button>
       <div id="adNonFoodPayoutTerms" class="section card" style="margin-top:16px">
         <h3>💰 Non-food Seller — Fees, Shipping & Payouts</h3>
-        <p class="small muted">Transparent proposed AD policy for clothes, shoes and slippers. These are planning terms, not a signed contract or an active deduction schedule.</p>
+        <p class="small muted">Seller fee and payout settings are not approved or activated yet. Examples are illustrative only; actual fees and payout terms must be published before accepting orders.</p>
         <ul>
-          <li><strong>Proposed platform commission: 5%</strong> of the discounted product subtotal on eligible, completed orders; delivery charge is excluded. No fixed listing fee or monthly shop-online fee is proposed.</li>
+          <li><strong>Commission:</strong> No rate is approved or configured yet. The 5% figure in the calculator is only an editable example; no commission is currently deducted. No fixed listing fee or monthly shop-online fee is configured.</li>
           <li><strong>Home delivery and shipping policy:</strong> customer delivery address is mandatory; self-pickup is not offered. Customer pays a clearly shown ₹20 AD Brand Market platform/delivery fee per non-food seller order. The seller separately bears the actual courier, COD and applicable RTO/return charges, recorded against the seller settlement only after verified provider costs are available. Non-food checkout remains paused until courier booking and seller shipping settlement are connected.</li>
           <li><strong>Home delivery only:</strong> customers will not be asked to visit the seller shop. Every non-food order must be delivered to the customer address. The customer-facing ₹20 AD platform fee is separate from the seller-paid actual courier cost. Checkout will reopen only after live courier booking and seller cost accounting are connected.</li>
           <li><strong>Discounts:</strong> seller-funded discount reduces seller proceeds; AD-funded offer must be opted into and recorded separately. No hidden advertising, penalty or promotion deduction.</li>
-          <li><strong>Proposed payout:</strong> weekly after delivery and applicable return/dispute checks, with order-level gross, discount, commission, courier, refund/return and net breakdown. COD proceeds require reconciliation before payout. This website does not yet execute automated bank/UPI payouts or create live settlement statements.</li>
+          <li><strong>Payout timing:</strong> Not configured or promised yet. Any payout must wait for delivered orders, return/refund/dispute checks, COD reconciliation, verified payout details and an admin-recorded transfer reference. This dashboard is read-only; no automatic bank/UPI transfer is active.</li>
           <li><strong>Returns/cancellations:</strong> cancelled or undelivered orders are not treated as completed sales; refunds, return shipping and any chargeback must be itemised and handled under the published seller/customer policy, not silently deducted.</li>
           <li><strong>Compliance:</strong> seller remains responsible for accurate product details, stock, packaging, invoices and applicable GST/tax obligations. Any tax on platform fees must be shown separately where applicable.</li>
         </ul>
@@ -23491,7 +23491,7 @@ button.btn.primary, #adCheckoutSubmit:not(:disabled) { background-image:linear-g
    categories.forEach(function(pair){var o=document.createElement("option");o.value=pair[0];o.textContent=pair[1];category.appendChild(o);});
    category.value=selected;
   }
-  var photos=document.getElementById("adNonFoodImageFile");if(photos){photos.multiple=true;photos.accept="image/jpeg,image/png,image/webp";}
+  var customerCategory=document.getElementById("adLiveCategory");if(customerCategory){Array.from(customerCategory.options||[]).forEach(function(o){if(["electronics","mobile-phones","computers-laptops"].includes(String(o.value||"").toLowerCase()))o.remove();});} var photos=document.getElementById("adNonFoodImageFile");if(photos){photos.multiple=true;photos.accept="image/jpeg,image/png,image/webp";}
   var seller=document.getElementById("adLiveNonFoodSellerTools");
   if(seller&&!document.getElementById("adNfExtraVariants")){
    var existing=document.getElementById("adNfV4Stock");
