@@ -5,7 +5,7 @@
 - Added `private.pin_lookup_rate_limits`, keyed by a SHA-256 digest of the client IP combined with the server-only Supabase service key. Raw IP addresses are not stored.
 - Added `public.consume_pin_lookup_rate_limit(text)`; service-role only, fixed ten-minute buckets, maximum 12 attempts per client key, and stale rows older than two hours are pruned during requests.
 - Updated and deployed `lookup-indian-pincode` Edge Function to check the shared database limit before cache/upstream work. It returns HTTP 429 after the threshold and fails closed with 503 if the rate-limit check or trusted IP extraction is unavailable.
-- Edge Function deployment: version 5, active.
+- Edge Function deployment: version 6, active.
 - Production migration history records:
   - `20261130165640_add_durable_pin_lookup_rate_limit`
   - `20261130165647_use_jwt_role_claim_for_pin_rate_limit_guard`
