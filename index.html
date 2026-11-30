@@ -661,7 +661,7 @@ body{background:#f7f7fb}
 
 <script id="ad-role-entry-actions">
   window.adChooseSellerType = function(type){
-    window.__adBrandSellerEntryType = type === "food" ? "food" : "products";
+    window.__adBrandSellerEntryType = "products";
     var sellerTypeSelect = document.getElementById("roleSellerType");
     if (sellerTypeSelect) {
       sellerTypeSelect.value = window.__adBrandSellerEntryType === "food" ? "food" : "non_food";
@@ -1179,8 +1179,8 @@ body{background:#f7f7fb}
           <div class="field"><label for="roleSellerFoodLicenseDoc">FSSAI Registration / Licence Certificate (private JPG/PNG/PDF)</label><input id="roleSellerFoodLicenseDoc" type="file" accept="image/jpeg,image/png,application/pdf"></div>
           <p class="small muted">Food Seller approval में FSSAI document को Admin manually verify करेगा। Upload होने से licence वैध होने की automatic पुष्टि नहीं होती।</p>
         </div>
-        <div class="field"><label for="roleSellerShopPhotoDoc">Shop photo (private JPG/PNG)</label><input id="roleSellerShopPhotoDoc" type="file" accept="image/jpeg,image/png"></div>
-        <div class="field"><label for="roleSellerAddressDoc">Shop address proof (JPG/PNG/PDF; private)</label><input id="roleSellerAddressDoc" type="file" accept="image/jpeg,image/png,application/pdf"></div>
+        <div class="field"><label for="roleSellerShopPhotoDoc">Shop photo (optional, private JPG/PNG)</label><input id="roleSellerShopPhotoDoc" type="file" accept="image/jpeg,image/png"></div>
+        <div class="field"><label for="roleSellerAddressDoc">Shop address proof (optional, private JPG/PNG/PDF)</label><input id="roleSellerAddressDoc" type="file" accept="image/jpeg,image/png,application/pdf"></div>
       </div>
       <div class="field"><label for="roleApplicantAddress">पूरा पता</label><textarea id="roleApplicantAddress" maxlength="500"></textarea></div>
       <div class="form-grid">
@@ -1835,7 +1835,7 @@ async function submitRoleApplication() {
     toast("दुकान का नाम भरें।");
     return;
   }
-  const requestedSellerType = String($("roleSellerType")?.value || "non_food");
+  const requestedSellerType = "non_food";
   const fssaiLicenseNumber = String($("roleFssaiLicenseNumber")?.value || "").replace(/\D/g,"");
   const gstin = String($("roleSellerGSTIN")?.value || "").trim().toUpperCase();
   const businessRegistrationNumber = String($("roleSellerRegistrationNumber")?.value || "").trim();
@@ -1871,8 +1871,7 @@ async function submitRoleApplication() {
   ];
   const selectedDocs = docs.map(([type,id])=>({type,input:$(id),file:$(id)?.files?.[0]})).filter(x=>x.file);
   const selectedTypes = new Set(selectedDocs.map(x=>x.type));
-  const sellerDocsComplete = selectedTypes.has("shop_photo") && selectedTypes.has("address_proof")
-    && (requestedSellerType !== "food" || selectedTypes.has("food_license"));
+  const sellerDocsComplete = true; // Seller proof uploads are optional; application remains pending Admin review.
   const selectedVehicleType = String($("roleVehicleType")?.value || "").toLowerCase();
   const motorVehicleDocumentsRequired = !["bicycle","cycle","cycling","electric_bicycle","electric cycle","e-cycle"].includes(selectedVehicleType);
   const deliveryDocsComplete = selectedTypes.has("identity_proof") && selectedTypes.has("pan_card")
@@ -1880,8 +1879,8 @@ async function submitRoleApplication() {
     && (!motorVehicleDocumentsRequired || selectedTypes.has("driving_license"));
   if (requestedRole === "seller" && !sellerDocsComplete) {
     toast(requestedSellerType === "food"
-      ? "Food Seller application के लिए Shop Photo, Shop Address Proof और FSSAI certificate तीनों जरूरी हैं।"
-      : "Seller application के लिए Shop Photo और Shop Address Proof जरूरी हैं; Business Registration proof optional है।");
+      ? "Food Seller आवेदन उपलब्ध नहीं है।"
+      : "Seller application में कोई business document अनिवार्य नहीं है; चाहें तो optional proof upload करें।");
     return;
   }
   if (requestedRole === "delivery" && !deliveryDocsComplete) {
@@ -1996,7 +1995,7 @@ async function submitRoleApplication() {
   if ($("adRoleApplicationStatusLabel")) $("adRoleApplicationStatusLabel").textContent = "आवेदन प्राप्त — Admin Review Pending";
   if ($("adRoleApplicationStatusText")) $("adRoleApplicationStatusText").textContent = (requestedRole === "delivery"
     ? "आपका Delivery Partner आवेदन और private documents जमा हो गए हैं। Admin दस्तावेज़ों की जाँच करेगा; जरूरत पड़ने पर correction माँगा जा सकता है।"
-    : "आपका Non-Food Seller आवेदन और private documents जमा हो गए हैं। Admin दुकान की जानकारी और जरूरी documents जाँचेगा; जरूरत पड़ने पर correction माँगा जा सकता है।") +
+    : "आपका Non-Food Seller आवेदन मिल गया है। Business documents optional हैं; Admin details verify करेगा और जरूरत होने पर proof माँग सकता है। Seller access approval के बाद ही मिलेगा।") +
     (user?.phone_confirmed_at ? "" : " मोबाइल OTP अभी ₹0 launch mode में pending है; असली SMS सेवा उपलब्ध होने और mobile verification पूरा होने तक account को Seller/Delivery access नहीं मिलेगा।");
   if ($("adRoleApplicationStatusId")) $("adRoleApplicationStatusId").textContent = application.id;
   const statusCard = $("adRoleApplicationStatus");
@@ -2020,7 +2019,7 @@ function adRoleWizardSetStep(step) {
   const groups = {
     1: ["roleApplicantName","roleApplicantMobile","roleApplicantAddress","roleApplicantCity","roleApplicantState","roleApplicantPincode","roleApplicantZone","roleShopName","roleSellerType","roleDeliveryDob","roleVehicleType"],
     2: ["roleDeliveryIdType","roleDeliveryIdDoc","roleDeliveryPanDoc","roleDeliveryBankProofDoc","roleSellerRegistrationNumber","roleSellerGSTIN","roleSellerRegistrationDoc","roleFssaiLicenseNumber","roleSellerFoodLicenseDoc"],
-    3: ["roleVehicleNumber","roleDeliveryVehiclePhotoDoc","roleDeliveryLicenseDoc","roleDeliveryAddressDoc","roleSellerAddressDoc","roleApplicationNotes","adDeliveryTruthConfirm"]
+    3: ["roleVehicleNumber","roleDeliveryVehiclePhotoDoc","roleDeliveryLicenseDoc","roleDeliveryAddressDoc","roleSellerShopPhotoDoc","roleSellerAddressDoc","roleApplicationNotes","adDeliveryTruthConfirm"]
   };
   const activeIds = new Set(groups[current] || []);
   root.querySelectorAll(".field").forEach(function(field) {
@@ -2045,9 +2044,9 @@ function adRoleWizardSetStep(step) {
   const description = $("adRoleWizardDescription");
   const stepNames = role === "delivery"
     ? ["1/3 · आपकी जानकारी","2/3 · पहचान के दस्तावेज़","3/3 · वाहन और जमा करें"]
-    : ["1/3 · आपकी दुकान","2/3 · लाइसेंस और दस्तावेज़","3/3 · पता और जमा करें"];
+    : ["1/3 · आपकी दुकान","2/3 · वैकल्पिक business details","3/3 · वैकल्पिक proof और जमा करें"];
   if (title) title.textContent = stepNames[current - 1];
-  if (description) description.textContent = current === 1 ? "पहले केवल ज़रूरी बुनियादी जानकारी भरें।" : current === 2 ? "अब इस चरण के दस्तावेज़ चुनें। JPG/PNG/PDF, अधिकतम 10 MB प्रति फ़ाइल।" : "अंत में बाकी जानकारी जाँचें और आवेदन जमा करें।";
+  if (description) description.textContent = role === "seller" ? (current === 1 ? "दुकान, मोबाइल और service PIN भरें।" : current === 2 ? "Business registration number, GSTIN और proof वैकल्पिक हैं; खाली छोड़ सकते हैं।" : "Shop photo और address proof भी वैकल्पिक हैं। आवेदन Admin approval तक pending रहेगा।") : (current === 1 ? "पहले केवल ज़रूरी बुनियादी जानकारी भरें।" : current === 2 ? "पहचान के दस्तावेज़ चुनें। JPG/PNG/PDF, अधिकतम 10 MB प्रति फ़ाइल।" : "अंत में बाकी जानकारी जाँचें और आवेदन जमा करें।");
   const back = $("adRoleWizardBack"), next = $("adRoleWizardNext"), submit = root.querySelector(".ad-rider-submit");
   if (back) back.hidden = current === 1;
   if (next) next.hidden = current === 3;
@@ -2065,8 +2064,8 @@ function adRoleWizardValidateCurrentStep() {
   const requiredIds = step === 1
     ? ["roleApplicantName","roleApplicantMobile","roleApplicantAddress","roleApplicantCity","roleApplicantState",...(role === "seller" ? ["roleShopName","roleApplicantPincode"] : ["roleApplicantZone","roleDeliveryDob"])]
     : step === 2
-      ? (role === "delivery" ? ["roleDeliveryIdDoc","roleDeliveryPanDoc"] : ($( "roleSellerType")?.value === "food" ? ["roleFssaiLicenseNumber","roleSellerFoodLicenseDoc"] : []))
-      : (role === "delivery" ? ["roleDeliveryVehiclePhotoDoc","roleDeliveryAddressDoc",...(!isCycle ? ["roleDeliveryLicenseDoc"] : [])] : ["roleSellerShopPhotoDoc","roleSellerAddressDoc"]);
+      ? (role === "delivery" ? ["roleDeliveryIdDoc","roleDeliveryPanDoc"] : [])
+      : (role === "delivery" ? ["roleDeliveryVehiclePhotoDoc","roleDeliveryAddressDoc",...(!isCycle ? ["roleDeliveryLicenseDoc"] : [])] : []);
   for (const id of requiredIds) {
     const el = $(id);
     if (!el) continue;
