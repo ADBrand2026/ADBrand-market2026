@@ -23463,5 +23463,110 @@ button.btn.primary, #adCheckoutSubmit:not(:disabled) { background-image:linear-g
 })();
 </script>
 
+
+<style id="ad-seller-catalog-expansion-2026">
+#adNfExtraVariants{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:10px 0}
+.ad-nf-extra-variant{border:1px solid var(--border,#ddd);border-radius:12px;padding:12px;display:grid;gap:8px;background:var(--surface,#fff)}
+.ad-nf-extra-variant input{width:100%;min-width:0}
+@media(max-width:560px){#adNfExtraVariants{grid-template-columns:1fr}}
+</style>
+<script id="ad-seller-catalog-expansion-script-2026">
+(function(){
+ "use strict";
+ var maxVariants=80,nextVariant=5,extraContainer=null;
+ var categories=[["clothes","कपड़े"],["dresses-kurtis","Dresses & Kurtis"],["pants-jeans","Pants & Jeans"],["shirts-tshirts","Shirts & T-shirts"],["men-fashion","Men Fashion"],["women-fashion","Women Fashion"],["kids-fashion","Kids Fashion"],["sarees","Sarees"],["shoes","जूते"],["slippers","चप्पल"],["bags-accessories","Bags & Accessories"],["beauty-personal-care","Beauty & Personal Care"],["home-kitchen","Home & Kitchen"],["home-appliances","Home Appliances"],["furniture-decor","Furniture & Decor"],["jewelry","Jewellery"],["watches","Watches"],["automotive","Automotive Accessories"],["baby-kids","Baby & Kids"],["toys-games","Toys & Games"],["stationery","Stationery & Books"],["sports-fitness","Sports & Fitness"],["travel-luggage","Travel & Luggage"],["pet-supplies","Pet Supplies"],["musical-instruments","Musical Instruments"],["mobile-accessories","Mobile Accessories"],["health-wellness","Health & Wellness"]];
+ function value(id){var e=document.getElementById(id);return e?String(e.value||"").trim():"";}
+ function field(label,id,placeholder,type){
+  var wrap=document.createElement("label");wrap.className="field";
+  var title=document.createElement("span");title.textContent=label;wrap.appendChild(title);
+  var input=document.createElement("input");input.id=id;input.type=type||"text";input.placeholder=placeholder||"";
+  if(type==="number"){input.min="0";input.step="1";}
+  wrap.appendChild(input);return wrap;
+ }
+ function setup(){
+  var category=document.getElementById("adNonFoodCategory");
+  if(category){
+   var selected=category.value||"clothes";
+   category.replaceChildren();
+   categories.forEach(function(pair){var o=document.createElement("option");o.value=pair[0];o.textContent=pair[1];category.appendChild(o);});
+   category.value=selected;
+  }
+  var photos=document.getElementById("adNonFoodImageFile");if(photos){photos.multiple=true;photos.accept="image/jpeg,image/png,image/webp";}
+  var seller=document.getElementById("adLiveNonFoodSellerTools");
+  if(seller&&!document.getElementById("adNfExtraVariants")){
+   var existing=document.getElementById("adNfV4Stock");
+   var grid=existing&&existing.closest(".form-grid");
+   var add=document.createElement("button");add.id="adNfAddVariant";add.type="button";add.className="btn outline";add.textContent="＋ Add another size / colour variant";
+   add.style.margin="10px 0";
+   extraContainer=document.createElement("div");extraContainer.id="adNfExtraVariants";
+   var note=document.createElement("p");note.className="small muted";note.textContent="Up to 80 variants. Each size/colour combination has its own price and stock.";
+   if(grid&&grid.parentNode){grid.parentNode.insertBefore(add,grid.nextSibling);grid.parentNode.insertBefore(note,add.nextSibling);grid.parentNode.insertBefore(extraContainer,note.nextSibling);}
+   add.addEventListener("click",addVariant);
+  }else extraContainer=document.getElementById("adNfExtraVariants");
+ }
+ function addVariant(){
+  if(nextVariant>maxVariants){alert("Maximum 80 variants allowed.");return;}
+  var i=nextVariant++,card=document.createElement("div");card.className="ad-nf-extra-variant";
+  var h=document.createElement("strong");h.textContent="Variant "+i;card.appendChild(h);
+  card.appendChild(field("Variant name","adNfV"+i+"Name","e.g. XXL / Navy"));
+  card.appendChild(field("Size","adNfV"+i+"Size","S, M, L, XL, Free Size"));
+  card.appendChild(field("Colour","adNfV"+i+"Color","Black, Blue, Red"));
+  var p=field("Price (₹)","adNfV"+i+"Price","Price","number");p.querySelector("input").step="0.01";p.querySelector("input").min="0.01";card.appendChild(p);
+  card.appendChild(field("Stock quantity","adNfV"+i+"Stock","0","number"));
+  var remove=document.createElement("button");remove.type="button";remove.className="btn outline";remove.textContent="Remove variant";remove.addEventListener("click",function(){card.remove();});
+  card.appendChild(remove);extraContainer.appendChild(card);
+ }
+ async function uploadImage(client,file){
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)throw new Error("Photos JPG/PNG/WEBP aur 5 MB tak honi chahiye.");
+  var user=window.__adBrandAuthUser;if(!user||!user.id)throw new Error("Seller login required.");
+  var ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+  var path=user.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,10)+"."+ext;
+  var up=await client.storage.from("adbrand-product-images").upload(path,file,{upsert:false,contentType:file.type});
+  if(up.error)throw up.error;
+  var url=client.storage.from("adbrand-product-images").getPublicUrl(path)?.data?.publicUrl;
+  if(!url)throw new Error("Photo URL nahi mili.");return url;
+ }
+ function variant(i,category,discount){
+  var name=value("adNfV"+i+"Name");if(!name)return null;
+  var size=value("adNfV"+i+"Size"),color=value("adNfV"+i+"Color");
+  var p=Number(value("adNfV"+i+"Price")),raw=value("adNfV"+i+"Stock"),stock=Number(raw);
+  if(!Number.isFinite(p)||p<=0||p>10000000||raw===""||!Number.isInteger(stock)||stock<0||stock>1000000)throw new Error("Variant "+i+" ka price aur stock sahi bharein.");
+  if(["clothes","dresses-kurtis","pants-jeans","shirts-tshirts","men-fashion","women-fashion","kids-fashion","shoes","slippers"].includes(category)&&!size)throw new Error("Variant "+i+" ka size bharna zaroori hai.");
+  return {variant_name:name,price:p,sale_price:discount>0?Math.round(p*(1-discount/100)*100)/100:null,stock:stock,attributes:{size:size,color:color}};
+ }
+ window.adLiveAddNonFoodProduct=async function(){
+  var client=window.adBrandSupabase;
+  if(!client||window.__adBrandAuthRole!=="seller"){alert("Approved Seller login required.");return;}
+  var btn=document.querySelector('#adLiveNonFoodSellerTools button[onclick="adLiveAddNonFoodProduct()"]');if(btn)btn.disabled=true;
+  try{
+   var name=value("adNonFoodName"),category=value("adNonFoodCategory")||"clothes",description=value("adNonFoodDescription"),discount=Number(value("adNonFoodDiscountPct")||0);
+   if(name.length<2||name.length>150)throw new Error("Product name 2–150 characters ka hona chahiye.");
+   if(!Number.isFinite(discount)||discount<0||discount>90)throw new Error("Discount 0–90% ke beech rakhein.");
+   var variants=[];for(var i=1;i<=maxVariants;i++){var v=variant(i,category,discount);if(v)variants.push(v);}
+   var price,stock;if(variants.length){price=Math.min.apply(null,variants.map(v=>v.price));stock=variants.reduce((a,v)=>a+v.stock,0);}
+   else{price=Number(value("adNonFoodBasePrice"));stock=Number(value("adNonFoodBaseStock")||0);}
+   if(!Number.isFinite(price)||price<=0||price>10000000||!Number.isInteger(stock)||stock<0||stock>1000000)throw new Error("Product ka base price aur stock valid bharein.");
+   var sale=discount>0?Math.round(price*(1-discount/100)*100)/100:null;
+   var input=document.getElementById("adNonFoodImageFile"),files=Array.from(input?.files||[]);
+   if(files.length>8)throw new Error("Ek product ki maximum 8 photos allowed hain.");
+   var urls=[];for(var file of files)urls.push(await uploadImage(client,file));
+   var result=await client.rpc("seller_add_catalog_product",{p_name:name,p_category_slug:category,p_description:description||null,p_price:price,p_sale_price:sale,p_stock:stock,p_variants:variants,p_food_type:"not_applicable",p_image_url:urls[0]||null});
+   if(result.error)throw result.error;
+   var productId=result.data?.product_id;if(!productId)throw new Error("Product ID response nahi mili; seller support se verify karein.");
+   var failed=[];for(var j=1;j<urls.length;j++){var extra=await client.rpc("seller_add_catalog_product_image",{p_product_id:productId,p_image_url:urls[j],p_is_primary:false});if(extra.error)failed.push("Photo "+(j+1)+": "+extra.error.message);}
+   if(typeof window.toast==="function")window.toast("Product save ho gaya · "+variants.length+" variants · "+urls.length+" photos.");
+   if(failed.length)alert("Product save ho gaya, kuch extra photos attach nahi hui: "+failed.join("; "));
+   ["adNonFoodName","adNonFoodBasePrice","adNonFoodBaseStock","adNonFoodDiscountPct","adNonFoodDescription"].forEach(function(id){var e=document.getElementById(id);if(e)e.value="";});
+   for(var k=1;k<=maxVariants;k++)["Name","Size","Color","Price","Stock"].forEach(function(suf){var e=document.getElementById("adNfV"+k+suf);if(e)e.value="";});
+   if(input)input.value="";if(extraContainer)extraContainer.replaceChildren();nextVariant=5;
+   if(typeof window.adLiveLoadSellerWorkspace==="function")await window.adLiveLoadSellerWorkspace();
+   if(typeof window.adLiveLoadCatalog==="function")await window.adLiveLoadCatalog();
+  }catch(e){console.error("Product listing failed",e);alert("Product save nahi hua: "+(e?.message||String(e)));}
+  finally{if(btn)btn.disabled=false;}
+ };
+ setup();
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",setup,{once:true});
+})();
+</script>
 </body>
 </html>
