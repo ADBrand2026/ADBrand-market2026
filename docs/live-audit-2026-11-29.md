@@ -211,3 +211,24 @@ The Consumer Protection (E-Commerce) (Amendment) Rules, 2026 are notified and co
 - `seller_get_return_operations` now returns only external-courier, non-food order returns and external-courier RTO records. `seller_create_support_ticket` only permits linking the seller's external-courier order.
 - Read-back privilege checks: anon EXECUTE=false and authenticated EXECUTE=true for seller workspace, product/variant updates, shop toggle, payout estimate, return operations and support ticket creation. All remain SECURITY DEFINER with fixed empty search_path.
 - This is defense-in-depth on top of the client-side Seller workspace filter. It does not constitute a live customer/seller test because there are currently no verified sellers or orders.
+
+
+## Phone-only checkout and payment-setting enforcement — 2026-11-30
+- Removed the checkout email input and all storefront references to `adCheckoutEmail`; checkout now validates verified mobile, name, complete street/house/area address, city, state and six-digit PIN without asking for email.
+- Updated `checkout_marketplace_order_v2`: email is optional if ever supplied, not a checkout prerequisite. `customer_addresses.email` is nullable. Function remains SECURITY DEFINER with fixed empty search_path; anon EXECUTE is denied and authenticated EXECUTE is retained. Verified-mobile match and active-customer checks remain.
+- Added server-side checks against `platform_settings.payment_methods`: COD is accepted only when `cod=true`; UPI QR only when `upi=true`, and existing QR/UPI-ID configuration checks still apply. Storefront payment options now read both settings and disable methods when off or when settings cannot be loaded (fail-closed).
+- Current production payment settings remain COD=true, UPI=false, Cards=false; QR/UPI ID/account name are not configured. This does not enable live checkout because courier readiness is still false.
+
+## Seller onboarding simplification and PIN lookup cache — 2026-11-30
+- Seller onboarding now forces `seller_type='non_food'`. Business registration number, GSTIN, business proof, shop photo and shop address proof are optional; applications still remain pending until private Admin review/approval. Seller name, mobile, address, city, state and six-digit service PIN remain required. No automatic seller approval was added.
+- Updated seller wizard step labels and validation so the two optional shop proof uploads no longer block submission.
+- Deployed `lookup-indian-pincode` Edge Function v4 (ACTIVE). It reuses verified postal-directory cache records for 30 days before calling the upstream postal directory, reducing repeated external requests. Existing service-only cache table remains inaccessible to anon/authenticated roles.
+- Latest storefront source commits: `662c7a7a2c46d9ef468401a7070f650aff1cd546` (optional seller documents), `89db90f915b65241ffc20fbee5735ab36b177bca` (phone-only checkout), and `1cc5eea89da98e34e5ed0743b7e4c6fa49fe71de` (payment settings synced to UI). Latest `index.html` blob: `1df0b8f44329139957e7eecf3658f4ee97b8f511`; all 46 inline script blocks compile successfully.
+- GitHub combined commit status for the latest seller onboarding commit returned no status checks. The Pages URL could not be verified through the available browser check; do not treat these source commits as proof that the live Pages deployment has updated. No live browser/device test was performed.
+
+## Security Advisor review — 2026-11-30
+- Security Advisor currently reports 3 RLS-enabled tables with no policies: `india_postal_pincode_cache`, `order_delivery_otps`, and `product_vertical_registry`. This is intentional service-only access: checked table privileges show anon and authenticated have no SELECT/INSERT/UPDATE access on these tables.
+- Security Advisor reports one anon-callable SECURITY DEFINER function: `get_public_marketplace_catalog_for_zone`. It is the intentionally public catalogue endpoint; its output is filtered to verified Non-Food products and zone data, without seller phone/street address. The underlying broad `get_public_marketplace_catalog` RPC is not executable by anon or authenticated roles.
+- Security Advisor also reports 55 authenticated-callable SECURITY DEFINER functions and leaked-password protection disabled. These warnings require per-function authorization review and the Auth setting still needs dashboard attention; they were not mass-revoked because customer/seller/admin workflows depend on authenticated RPCs. Prior targeted checks retained fixed search_path and ownership/admin guards.
+- Performance Advisor still reports 13 RLS init-plan notices, 75 unused-index notices and 33 multiple-permissive-policy notices. No broad index/policy changes were made without query-plan and workload evidence.
+- PostgreSQL logs for 2026-11-30 (00:00–20:49 IST) contained 2,995 events and zero error/fatal-like event messages; this is not a substitute for browser or Edge Function end-to-end tests.
