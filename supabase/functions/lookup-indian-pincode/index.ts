@@ -60,7 +60,7 @@ Deno.serve(async (req: Request) => {
   const pin = String((payload as Record<string, unknown> | null)?.pincode ?? "").trim();
   if (!/^[1-9][0-9]{5}$/.test(pin)) return response(400, { ok: false, code: "INVALID_PIN", error: "Enter a valid six-digit Indian PIN" }, requestOrigin);
 
-  // Durable shared limit: 12 requests per client IP in each rolling 10-minute bucket.
+  // Durable shared limit: 12 requests per client IP in each fixed 10-minute bucket.
   // Hash the address with the server-only service key; never persist the raw IP.
   const clientIp = req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || "";
   if (!clientIp || clientIp.length > 128) {
